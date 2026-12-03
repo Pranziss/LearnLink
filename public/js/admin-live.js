@@ -2,7 +2,8 @@
        Admin page on the database (loaded after admin.js).
        When the server answers, users, courses, statistics and the audit log come from MySQL through
        the PHP API, and every change is saved there. The sample data in admin.js is only shown in demo mode (?demo).
-       Not stored in the database yet: course terms, sections, archiving, and the AI settings.
+       AI settings are saved through api/settings.php and used by the server for every student's answer.
+       Not in the database yet (hidden on the live page): course terms, sections and archiving.
        ========================================================================== */
 S.live = false;
 var OV = null, ACR7 = [], ACR30 = [];
@@ -53,7 +54,9 @@ function whenTxt(s) {
 
 /* ---- load everything ---- */
 function loadAll() {
-  return Promise.all([aapi("auth?action=users"), aapi("courses"), aapi("stats?action=overview"), aapi("auth?action=audit")]).then(function (r) {
+  return Promise.all([aapi("auth?action=users"), aapi("courses"), aapi("stats?action=overview"), aapi("auth?action=audit"),
+    aapi("settings?action=get").catch(function () { return null; })]).then(function (r) {
+    if (r[4]) { S.lv = r[4].level; S.gen = r[4].general; S.aiSaved = { lv: r[4].level, gen: r[4].general }; }
     var users = r[0].users, courses = r[1].courses, wk = ago(7);
     OV = r[2];
     U = users.filter(function (x) { return x.role !== "admin"; }).map(function (x) {
@@ -260,6 +263,76 @@ home = function () {
   if (!S.live) return h;
   var withFac = CRS.filter(function (c) { return facOk(c.s[0].fac); }).length;
   return h.replace(/<div class="sm">\d+ sections?<\/div>/, '<div class="sm">' + withFac + ' with an instructor</div>');
+};
+
+// no archiving or sections in the database yet: no "Archived" filter, no "Most sections" sort
+var _crs = crs;
+crs = function () {
+  var h = _crs();
+  if (!S.live) return h;
+  return h.replace('placeholder="Search courses, sections, instructors"', 'placeholder="Search courses or instructors"')
+    .replace(/<select aria-label="Status"[\s\S]*?<\/select>/, "")
+    .replace(/<option value="sec"[^>]*>[^<]*<\/option>/, "");
+};
+
+/* ---- AI settings: saved on the server, used for every student's answer ---- */
+var _sv = sv;
+sv = function () {
+  if (!S.live) return _sv();
+  aapi("settings?action=save", { level: S.lv, general: S.gen }).then(function (s) {
+    S.lv = s.level; S.gen = s.general; S.aiSaved = { lv: s.level, gen: s.general };
+    toast("Saved. Every student’s answers now use these settings.");
+    return loadAll();
+  }, aFail);
+};
+// "Try a question": asks the server what the real module search finds at the chosen match level.
+function runPreview(q) {
+  S.pv = { q: q, busy: true };
+  render();
+  fetch("/api/ai/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: q, level: S.lv, general: S.gen }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j.error) throw j; S.pv = { q: q, r: j, lv: S.lv }; render(); })
+    .catch(function () { S.pv = { q: q, err: true }; render(); });
+}
+var _pr = pr;
+pr = function () {
+  if (!S.live) return _pr();
+  var q = $("pq").value.trim();
+  if (q) runPreview(q);
+};
+function previewCard(p) {
+  var h = '<div class="card" style="background:var(--s1)"><div class="sm">At these settings, “' + E(p.q) + '” would get:</div><div style="margin-top:8px">';
+  if (p.busy) return h + '<span class="sm">Checking the modules…</span></div></div>';
+  if (p.err) return h + '<span class="chip fl">Could not check right now</span><div class="sm" style="margin-top:6px">The AI server did not answer. Try again in a moment.</div></div></div>';
+  var r = p.r, mode = r.mode === "general" || r.mode === "none" ? (S.gen && !r.generalBlocked ? "general" : "none") : r.mode;
+  h += {
+    grounded: '<span class="chip ok">An answer from the modules, with sources</span>',
+    chat: '<span class="chip ok">A short friendly reply (small talk)</span>',
+    general: '<span class="chip pr">A general answer, labeled as not from the modules</span>',
+    none: '<span class="chip fl">No answer: the student is told it is not in their modules</span>'
+  }[mode];
+  if (r.sources.length) h += '<div style="margin-top:8px">' + r.sources.map(function (s) {
+    return '<div class="sm">• ' + E(s.title) + " · " + E(s.course) + " · " + Math.round(s.match * 100) + "% match</div>";
+  }).join("") + "</div>";
+  else if (mode !== "chat") h += '<div class="sm" style="margin-top:6px">No module passed the “' + LB[S.lv - 1] + '” match level.' +
+    (S.lv > 1 ? " A looser level may find one." : "") + "</div>";
+  return h + "</div></div>";
+}
+var _ai = ai;
+ai = function () {
+  if (!S.live) return _ai();
+  var p = S.pv;
+  S.pv = null;
+  var h = _ai();                                    // the page without the sample score card
+  S.pv = p;
+  if (p && p.q && !p.busy && !p.err && (!p.r || p.lv !== S.lv)) {   // the level changed: check again
+    setTimeout(function () { runPreview(p.q); }, 0);
+    p = { q: p.q, busy: true };
+  }
+  var changed = S.aiSaved && (S.aiSaved.lv !== S.lv || S.aiSaved.gen !== S.gen);
+  return h.replace('<button class="p" onclick="sv()">Save settings</button>',
+    (p && p.q ? previewCard(p) : "") + '<div style="display:flex;align-items:center;gap:12px"><button class="p" onclick="sv()">Save settings</button>' +
+    '<span class="sm">' + (changed ? "Not saved yet. Students still get the saved settings." : "These are the settings students get now.") + "</span></div>");
 };
 
 /* ---- privacy: students download or delete their own data in Settings ---- */

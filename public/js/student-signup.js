@@ -31,8 +31,8 @@ var SIGNUP_ERRORS = {
   missing_name: "Enter your full name",
   must_agree: "Please agree to the terms to create your account",
   php_unreachable: "Can’t reach the campus server. Check that you’re on the campus Wi‑Fi.",
-  server_error: "Sign-up isn’t working right now. Try again later, or tell your teacher. (Admin: run php database/setup.php.)",
-  unknown_action: "Sign-up isn’t working right now. Try again later, or tell your teacher. (Admin: update the whole learnlink folder, then run php database/setup.php.)"
+  server_error: "Sign-up isn’t working right now. Try again later, or tell your teacher.",
+  unknown_action: "Sign-up isn’t working right now. Try again later, or tell your teacher."
 };
 function signupError(x) {
   return SIGNUP_ERRORS[x && x.error] || "Something went wrong. Check that you’re on the campus Wi‑Fi, then try again."

@@ -327,7 +327,7 @@ gcTab = function () {
     '</div></div></div>' + net + '</div>';
 
   if (!st.configured) {
-    h += '<div style="margin-top:14px;padding:14px;border-radius:14px;background:var(--s1)"><b>Classroom sync is not set up yet</b><p class="sm" style="margin:2px 0 0">The person running the LearnLink server adds a Google client ID and secret to the <b>.env</b> file (see the README, “Google Classroom sync”). Until then, upload files in the Materials tab.</p></div></div>';
+    h += '<div style="margin-top:14px;padding:14px;border-radius:14px;background:var(--s1)"><b>Classroom sync is not set up yet</b><p class="sm" style="margin:2px 0 0">Ask the LearnLink admin to turn it on. Until then, upload your files in the Materials tab.</p></div></div>';
     return h + gcHowLive();
   }
   if (!st.connected) {

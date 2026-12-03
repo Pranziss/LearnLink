@@ -1,0 +1,280 @@
+<!doctype html>
+<!-- The "stage" for tools/showcase-video.mjs: a 1920x1080 scene with an animated background, the real app in a browser
+     window (#app, 1280x720 shown at 1.2x), a camera that zooms, a cursor, lower-third titles, section cards, intro and
+     outro. The recorder serves this page at /__showcase (same origin as the app) and calls window.SV.* to drive it.
+     App coordinates (1280x720) are turned into stage coordinates here, so the recorder never does the maths. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LearnLink showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #001652; --blue: #002583; --gold: #FFB800; --ink: #0A1A45; --ease: cubic-bezier(.65, 0, .35, 1); --out: cubic-bezier(.16, 1, .3, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--navy); font-family: "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- background: drifting light blobs + dot grid ---------- */
+  #bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 20% 10%, #0a3bb8 0%, #002583 38%, #001652 75%, #000c33 100%); overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .b1 { width: 760px; height: 760px; left: -160px; top: -220px; background: #1d5cff; animation: drift1 22s ease-in-out infinite alternate; }
+  .b2 { width: 620px; height: 620px; right: -140px; bottom: -200px; background: var(--gold); opacity: .28; animation: drift2 26s ease-in-out infinite alternate; }
+  .b3 { width: 520px; height: 520px; right: 280px; top: -260px; background: #5b8cff; opacity: .35; animation: drift3 30s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(260px, 180px) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-320px, -140px) scale(1.2); } }
+  @keyframes drift3 { to { transform: translate(-200px, 220px) scale(.9); } }
+  #grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.13) 1.2px, transparent 1.3px); background-size: 34px 34px;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 50%, transparent 30%, #000 100%); animation: gridmove 40s linear infinite; }
+  @keyframes gridmove { to { background-position: 340px 340px; } }
+
+  /* ---------- camera + browser window ---------- */
+  #cam { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1.1s var(--ease); }
+  #win { position: absolute; left: 192px; top: 86px; width: 1536px; height: 908px; border-radius: 18px; overflow: hidden; background: #f4f6fb;
+    box-shadow: 0 40px 120px rgba(0,8,40,.55), 0 0 0 1px rgba(255,255,255,.18); transform: translateY(80px) scale(.92); opacity: 0;
+    transition: transform 1s var(--out), opacity .7s; }
+  #win.on { transform: none; opacity: 1; }
+  #bar { height: 44px; background: linear-gradient(#fbfcff, #eef1f8); border-bottom: 1px solid #dde3ef; display: flex; align-items: center; padding: 0 18px; gap: 8px; }
+  #bar i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  #url { margin: 0 auto; transform: translateX(-30px); background: #fff; border: 1px solid #dde3ef; border-radius: 9px; padding: 5px 18px; font-size: 14px; color: #4a5878;
+    font-weight: 700; display: flex; align-items: center; gap: 8px; min-width: 360px; justify-content: center; }
+  #url b { color: var(--blue); }
+  #url .dot { width: 8px; height: 8px; border-radius: 50%; background: #1fbf6a; box-shadow: 0 0 0 3px rgba(31,191,106,.2); }
+  #app { position: absolute; left: 0; top: 44px; width: 1280px; height: 720px; border: 0; transform: scale(1.2); transform-origin: 0 0; background: #f4f6fb; }
+
+  /* cursor, click ripple, spotlight: inside the camera so they zoom with the app */
+  #cur { position: absolute; left: 1100px; top: 900px; z-index: 50; width: 34px; height: 34px; pointer-events: none; transition: left .7s var(--ease), top .7s var(--ease), opacity .4s; opacity: 0;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
+  #cur.on { opacity: 1; }
+  #cur i { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,184,0,.6); transform: scale(0); opacity: 0; }
+  #cur.clk i { animation: ripple .55s ease-out; }
+  #cur.clk svg { animation: press .25s ease-out; }
+  @keyframes ripple { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+  @keyframes press { 50% { transform: scale(.82); } }
+  #spot { position: absolute; z-index: 40; border-radius: 16px; pointer-events: none; opacity: 0; transition: all .6s var(--ease);
+    box-shadow: 0 0 0 4px var(--gold), 0 0 0 4000px rgba(0,12,45,.55), 0 0 40px 8px rgba(255,184,0,.55); }
+  #spot.on { opacity: 1; }
+
+  /* ---------- floating badge (e.g. "Local AI") ---------- */
+  #badge { position: absolute; right: 120px; top: 36px; z-index: 60; display: flex; align-items: center; gap: 12px; padding: 12px 22px 12px 14px; border-radius: 99px;
+    background: rgba(255,255,255,.96); color: var(--ink); font-weight: 800; font-size: 20px; box-shadow: 0 16px 40px rgba(0,10,40,.35);
+    transform: translateY(-30px) scale(.8); opacity: 0; transition: all .6s var(--out); }
+  #badge.on { transform: none; opacity: 1; }
+  #badge .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; }
+  #badge small { display: block; font-size: 13px; font-weight: 700; color: #5b6a8c; letter-spacing: .02em; }
+  #badge .pulse { width: 10px; height: 10px; border-radius: 50%; background: #1fbf6a; margin-left: 6px; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(31,191,106,0); transform: scale(1.25); } 0%, 100% { box-shadow: 0 0 0 0 rgba(31,191,106,.5); } }
+
+  /* ---------- lower third ---------- */
+  #lt { position: absolute; left: 96px; bottom: 64px; z-index: 70; display: flex; align-items: stretch; filter: drop-shadow(0 20px 40px rgba(0,8,40,.45)); pointer-events: none; }
+  #lt .acc { width: 10px; background: var(--gold); border-radius: 6px 0 0 6px; transform: scaleY(0); transform-origin: bottom; transition: transform .35s var(--out); }
+  #lt .box { background: #fff; border-radius: 0 16px 16px 0; padding: 18px 30px 18px 24px; clip-path: inset(0 100% 0 0); transition: clip-path .55s var(--out) .12s; min-width: 420px; }
+  #lt .t { font-size: 34px; font-weight: 900; color: var(--blue); letter-spacing: -.01em; line-height: 1.1; }
+  #lt .s { font-size: 20px; font-weight: 700; color: #50607f; margin-top: 6px; }
+  #lt .k { font-size: 14px; font-weight: 900; letter-spacing: .18em; color: #b07d00; text-transform: uppercase; margin-bottom: 6px; }
+  #lt.on .acc { transform: none; }
+  #lt.on .box { clip-path: inset(0 0 0 0); }
+  #lt.off .box { clip-path: inset(0 0 0 100%); transition: clip-path .4s var(--ease); }
+  #lt.off .acc { transform: scaleY(0); transition: transform .3s var(--ease) .2s; }
+
+  /* ---------- section card (wipe) ---------- */
+  #sec { position: absolute; inset: 0; z-index: 90; pointer-events: none; }
+  #sec .panel { position: absolute; inset: -10px; background: linear-gradient(115deg, #001a66, #002583 55%, #0a3bb8); clip-path: polygon(110% 0, 130% 0, 130% 100%, 100% 100%); }
+  #sec .edge { position: absolute; inset: -10px; background: var(--gold); clip-path: polygon(110% 0, 130% 0, 130% 100%, 100% 100%); }
+  #sec.in .edge { animation: wipeIn .5s var(--ease) forwards; }
+  #sec.in .panel { animation: wipeIn .5s var(--ease) .07s forwards; }
+  #sec.out .panel { animation: wipeOut .5s var(--ease) forwards; clip-path: polygon(-30% 0, 130% 0, 130% 100%, -10% 100%); }
+  #sec.out .edge { animation: wipeOut .5s var(--ease) .07s forwards; clip-path: polygon(-30% 0, 130% 0, 130% 100%, -10% 100%); }
+  @keyframes wipeIn { from { clip-path: polygon(110% 0, 130% 0, 130% 100%, 100% 100%); } to { clip-path: polygon(-30% 0, 130% 0, 130% 100%, -10% 100%); } }
+  @keyframes wipeOut { from { clip-path: polygon(-30% 0, 130% 0, 130% 100%, -10% 100%); } to { clip-path: polygon(-30% 0, -10% 0, -20% 100%, -30% 100%); } }
+  #sec .txt { position: absolute; inset: 0; display: flex; align-items: center; gap: 56px; padding-left: 260px; color: #fff; }
+  #sec .num { font-size: 300px; font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 4px rgba(255,184,0,.95); letter-spacing: -.04em;
+    transform: translateX(80px); opacity: 0; }
+  #sec .tt { display: flex; flex-direction: column; gap: 14px; }
+  #sec .k { font-size: 22px; font-weight: 900; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; opacity: 0; transform: translateY(20px); }
+  #sec .h { font-size: 104px; font-weight: 900; letter-spacing: -.02em; line-height: 1; opacity: 0; transform: translateY(30px); }
+  #sec .p { font-size: 30px; font-weight: 600; opacity: 0; transform: translateY(20px); color: rgba(255,255,255,.85); }
+  #sec.in .num { animation: rise .7s var(--out) .25s forwards; }
+  #sec.in .k { animation: rise .6s var(--out) .35s forwards; }
+  #sec.in .h { animation: rise .7s var(--out) .42s forwards; }
+  #sec.in .p { animation: rise .7s var(--out) .55s forwards; }
+  #sec.out .txt { opacity: 0; transition: opacity .2s; }
+  #sec.out .num, #sec.out .k, #sec.out .h, #sec.out .p { opacity: 1; transform: none; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ---------- intro ---------- */
+  #intro { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; }
+  #intro .words { position: absolute; display: flex; gap: 42px; font-size: 150px; font-weight: 900; color: #fff; letter-spacing: -.03em; }
+  #intro .words span { opacity: 0; transform: translateY(60px) scale(.9); display: inline-block; }
+  #intro .words span b { color: var(--gold); }
+  #intro .words span.on { animation: pop .5s var(--out) forwards; }
+  #intro .words.gone span { transition: all .45s var(--ease); opacity: 0 !important; transform: translateY(-50px) scale(.95) !important; filter: blur(8px); animation: none; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(60px) scale(.9); } 100% { opacity: 1; transform: none; } }
+  #intro .logo { display: flex; flex-direction: column; align-items: center; gap: 18px; opacity: 0; }
+  #intro .logo.on { opacity: 1; }
+  #intro .mascot { transform: scale(0) rotate(-20deg); }
+  #intro .logo.on .mascot { animation: bounce .9s var(--out) forwards; }
+  @keyframes bounce { 0% { transform: scale(0) rotate(-20deg); } 55% { transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
+  #intro .kick { font-size: 22px; font-weight: 900; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; opacity: 0; transform: translateY(14px); }
+  #intro .name { font-size: 150px; font-weight: 900; color: #fff; letter-spacing: -.03em; line-height: 1; clip-path: inset(0 0 100% 0); transform: translateY(40px); }
+  #intro .tag { font-size: 34px; font-weight: 600; color: rgba(255,255,255,.88); opacity: 0; transform: translateY(16px); }
+  #intro .logo.on .kick { animation: rise .6s var(--out) .25s forwards; }
+  #intro .logo.on .name { animation: reveal .8s var(--out) .35s forwards; }
+  #intro .logo.on .tag { animation: rise .7s var(--out) .75s forwards; }
+  @keyframes reveal { to { clip-path: inset(0 0 -10% 0); transform: none; } }
+  #intro.gone { transition: opacity .5s, transform .6s var(--ease); opacity: 0; transform: scale(1.06); }
+
+  /* ---------- outro ---------- */
+  #outro { position: absolute; inset: 0; z-index: 80; pointer-events: none; color: #fff; }
+  #outro .flow { position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; align-items: center; gap: 0; }
+  .node { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 340px; opacity: 0; transform: translateY(40px) scale(.9); }
+  .node .ic { width: 150px; height: 150px; border-radius: 40px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.28); display: grid; place-items: center; backdrop-filter: blur(6px); }
+  .node.hero .ic { background: #fff; border: 4px solid var(--gold); box-shadow: 0 0 60px rgba(255,184,0,.45); }
+  .node h4 { margin: 0; font-size: 30px; font-weight: 900; text-align: center; }
+  .node p { margin: -8px 0 0; font-size: 19px; font-weight: 600; color: rgba(255,255,255,.75); text-align: center; line-height: 1.35; }
+  .node.on { animation: rise .7s var(--out) forwards; }
+  .link { width: 150px; height: 6px; margin-top: -90px; border-radius: 6px; background: repeating-linear-gradient(90deg, var(--gold) 0 18px, transparent 18px 30px);
+    background-size: 30px 6px; animation: flow .6s linear infinite; clip-path: inset(0 100% 0 0); transition: clip-path .6s var(--ease); }
+  .link.on { clip-path: inset(0 0 0 0); }
+  .link.cut { background: repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 10px, transparent 10px 22px); animation: none; position: relative; }
+  .link.cut::after { content: "✕"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: #e5484d;
+    color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  @keyframes flow { to { background-position: 30px 0; } }
+  #outro .chips { position: absolute; left: 0; right: 0; top: 560px; display: flex; justify-content: center; gap: 22px; }
+  #outro .chip { padding: 16px 30px; border-radius: 99px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.32); font-size: 26px; font-weight: 800;
+    opacity: 0; transform: translateY(24px) scale(.9); display: flex; gap: 12px; align-items: center; }
+  #outro .chip b { color: var(--gold); }
+  #outro .chip.on { animation: rise .55s var(--out) forwards; }
+  #outro .end { position: absolute; left: 0; right: 0; top: 720px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; transform: translateY(30px); }
+  #outro .end.on { animation: rise .8s var(--out) forwards; }
+  #outro .end .row { display: flex; align-items: center; gap: 22px; }
+  #outro .end h2 { margin: 0; font-size: 110px; font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+  #outro .end p { margin: 0; font-size: 28px; font-weight: 700; color: rgba(255,255,255,.85); }
+  #outro .end p b { color: var(--gold); }
+  #outro .credit { position: absolute; right: 40px; bottom: 26px; font-size: 14px; color: rgba(255,255,255,.45); font-weight: 600; opacity: 0; transition: opacity .8s; }
+  #outro .credit.on { opacity: 1; }
+  #fade { position: absolute; inset: 0; z-index: 200; background: #000a24; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+  #fade.on { opacity: 1; }
+  #tick { position: absolute; right: 0; bottom: 0; width: 2px; height: 2px; background: #000c33; animation: tk .2s steps(2) infinite; z-index: 300; }
+  @keyframes tk { 50% { background: #000d34; } }
+</style>
+</head>
+<body>
+<div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div id="grid"></div></div>
+
+<div id="cam">
+  <div id="win">
+    <div id="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+      <div id="url"><span class="dot"></span><b>LearnLink</b><span id="urlRole">· campus server</span></div></div>
+    <iframe id="app" src="about:blank"></iframe>
+  </div>
+  <div id="spot"></div>
+  <div id="cur"><i></i><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.7.9 3.9 7.6-2.9 1.4-3.9-7.7L4 20z" fill="#fff" stroke="#0A1A45" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+</div>
+
+<div id="badge"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFB800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+  <div><span id="badgeT">Local AI on the campus server</span><small id="badgeS">No internet needed for answers</small></div><span class="pulse"></span></div>
+
+<div id="lt"><div class="acc"></div><div class="box"><div class="k" id="ltK"></div><div class="t" id="ltT"></div><div class="s" id="ltS"></div></div></div>
+
+<div id="intro">
+  <div class="words"><span>Ask<b>.</b></span><span>Learn<b>.</b></span><span>Link<b>.</b></span></div>
+  <div class="logo">
+    <div class="mascot" id="mascot"></div>
+    <div class="kick">BISU Balilihan · Capstone Project</div>
+    <div class="name">LearnLink</div>
+    <div class="tag">Answers from your teachers’ own modules, with sources.</div>
+  </div>
+</div>
+
+<div id="sec"><div class="edge"></div><div class="panel"></div><div class="txt"><div class="num" id="secN"></div><div class="tt"><div class="k" id="secK"></div><div class="h" id="secH"></div><div class="p" id="secP"></div></div></div></div>
+
+<div id="outro">
+  <div class="flow">
+    <div class="node" id="n1"><div class="ic"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div><h4>Students’ phones</h4><p>Any browser on<br>campus Wi-Fi</p></div>
+    <div class="link" id="l1"></div>
+    <div class="node hero" id="n2"><div class="ic" id="heroIc"></div><h4>Campus server</h4><p>LearnLink + a local AI<br>reading the teachers’ modules</p></div>
+    <div class="link cut" id="l2"></div>
+    <div class="node" id="n3"><div class="ic"><svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg></div><h4>Internet</h4><p>Not needed<br>for answers</p></div>
+  </div>
+  <div class="chips">
+    <div class="chip" id="c1"><b>01</b> Teachers’ modules first</div>
+    <div class="chip" id="c2"><b>02</b> A source on every answer</div>
+    <div class="chip" id="c3"><b>03</b> Summary · Quiz · Flashcards</div>
+  </div>
+  <div class="end" id="end"><div class="row"><div id="endBot"></div><h2>LearnLink</h2></div><p>A <b>local-first</b> study assistant for BISU Balilihan</p></div>
+  <div class="credit" id="credit">Music: “Motivating Mornings” by Ahjay Stelino · Mixkit</div>
+</div>
+<div id="fade"></div>
+<div id="tick"></div>
+
+<script>
+// The LearnLink mascot (same drawing as public/js/login.js bot()).
+function bot(s) {
+  return '<svg width="' + s + '" height="' + Math.round(s * 1.1) + '" viewBox="0 0 40 44" style="display:block"><line x1="20" y1="8.5" x2="20" y2="4" stroke="#FFB800" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="3.6" r="2.6" fill="#FFB800" stroke="#fff" stroke-width="1"/><path d="M3 26A17 17 0 0 1 37 26Z" fill="#002583"/><path d="M3 26A17 17 0 0 0 37 26Z" fill="#FFB800"/><circle cx="20" cy="26" r="17" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="14" cy="22" r="3.6" fill="#fff"/><circle cx="26" cy="22" r="3.6" fill="#fff"/><circle cx="14.8" cy="22.6" r="1.9" fill="#0A1A45"/><circle cx="26.8" cy="22.6" r="1.9" fill="#0A1A45"/><circle cx="15.4" cy="21.8" r=".7" fill="#fff"/><circle cx="27.4" cy="21.8" r=".7" fill="#fff"/><circle cx="9.5" cy="31.5" r="2.2" fill="#F08A24" opacity=".55"/><circle cx="30.5" cy="31.5" r="2.2" fill="#F08A24" opacity=".55"/><path d="M15.5 31Q20 35.5 24.5 31" fill="none" stroke="#0A1A45" stroke-width="2.2" stroke-linecap="round"/></svg>';
+}
+document.getElementById("mascot").innerHTML = bot(150);
+document.getElementById("heroIc").innerHTML = bot(92);
+document.getElementById("endBot").innerHTML = bot(100);
+
+var $ = function (id) { return document.getElementById(id); };
+// App (1280x720) -> stage coordinates (inside the camera).
+var APP = { x: 192, y: 86 + 44, s: 1.2 };
+function toStage(x, y) { return { x: APP.x + x * APP.s, y: APP.y + y * APP.s }; }
+
+window.SV = {
+  intro: function (step) {
+    var w = document.querySelectorAll("#intro .words span");
+    if (step < 3) w[step].classList.add("on");
+    if (step === 3) document.querySelector("#intro .words").classList.add("gone");
+    if (step === 4) document.querySelector("#intro .logo").classList.add("on");
+    if (step === 5) $("intro").classList.add("gone");
+  },
+  win: function (on) { $("win").classList.toggle("on", on); },
+  role: function (t) { $("urlRole").textContent = "· " + t; },
+  section: function (n, k, h, p) {
+    var s = $("sec"); s.className = ""; void s.offsetWidth;
+    $("secN").textContent = n; $("secK").textContent = k; $("secH").textContent = h; $("secP").textContent = p;
+    s.className = "in";
+  },
+  sectionOut: function () { var s = $("sec"); s.className = "out"; },
+  lower: function (k, t, s) {
+    var l = $("lt");
+    if (t === null) { l.className = "off"; return; }
+    $("ltK").textContent = k || ""; $("ltT").textContent = t; $("ltS").textContent = s || "";
+    l.className = ""; void l.offsetWidth; l.className = "on";
+  },
+  badge: function (on, t, s) { if (t) { $("badgeT").textContent = t; $("badgeS").textContent = s || ""; } $("badge").classList.toggle("on", on); },
+  cursor: function (x, y, show) { var c = $("cur"), p = toStage(x, y); c.style.left = p.x + "px"; c.style.top = p.y + "px"; c.classList.toggle("on", show !== false); },
+  cursorHide: function () { $("cur").classList.remove("on"); },
+  click: function () { var c = $("cur"); c.classList.remove("clk"); void c.offsetWidth; c.classList.add("clk"); },
+  // Zoom the camera so app point (x, y) is centred, at scale s (1 = no zoom). ms = how long the move takes.
+  zoom: function (x, y, s, ms) {
+    var cam = $("cam");
+    cam.style.transitionDuration = (ms || 1100) + "ms";
+    if (!s || s === 1) { cam.style.transform = "none"; return; }
+    var p = toStage(x, y);
+    var tx = 960 - p.x * s, ty = 540 - p.y * s;
+    // keep the window filling the screen where possible
+    var wl = 192 * s + tx, wr = (192 + 1536) * s + tx, wt = 86 * s + ty, wb = (86 + 908) * s + ty;
+    if (wl > 60) tx -= wl - 60; if (wr < 1860) tx += 1860 - wr;
+    if (wt > 40) ty -= wt - 40; if (wb < 1040) ty += 1040 - wb;
+    cam.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
+  },
+  // Spotlight a rectangle of the app (app coords), or null to clear.
+  spot: function (r, pad) {
+    var sp = $("spot");
+    if (!r) { sp.classList.remove("on"); return; }
+    pad = pad == null ? 10 : pad;
+    var a = toStage(r.x - pad, r.y - pad);
+    sp.style.left = a.x + "px"; sp.style.top = a.y + "px"; sp.style.width = (r.w + 2 * pad) * APP.s + "px"; sp.style.height = (r.h + 2 * pad) * APP.s + "px";
+    sp.classList.add("on");
+  },
+  outro: function (step) {
+    if (step === 0) { $("win").style.transition = "transform .9s cubic-bezier(.65,0,.35,1), opacity .6s .3s"; $("win").style.transform = "translateY(-60px) scale(.85)"; $("win").style.opacity = 0; $("cam").style.transform = "none"; }
+    var seq = { 1: ["n1"], 2: ["l1", "n2"], 3: ["l2", "n3"], 4: ["c1"], 5: ["c2"], 6: ["c3"], 7: ["end", "credit"] }[step] || [];
+    seq.forEach(function (id) { $(id).classList.add("on"); });
+    if (step === 8) $("fade").classList.add("on");
+  }
+};
+</script>
+</body>
+</html>

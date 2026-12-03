@@ -202,3 +202,11 @@ CREATE TABLE IF NOT EXISTS password_resets (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Settings the admin changes in the app (AI settings page): ai_level = match level 1-5 (3 = Balanced),
+-- ai_general = 1/0 (general answers on/off). Read by Node through api/settings.php for every student's answers.
+CREATE TABLE IF NOT EXISTS settings (
+  k          VARCHAR(40) PRIMARY KEY,
+  v          VARCHAR(255) NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

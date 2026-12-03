@@ -1,5 +1,26 @@
 # Changes log
 
+## Dec 2, 2026: real AI settings, plain messages, showcase videos
+
+**Database change:** a new `settings` table. Run `php database/setup.php` once (safe to run again), restart
+`npm start`, then press Ctrl + Shift + R once. Until the admin saves, the AI uses Balanced + general answers on, as before.
+
+- **AI settings are real** (new `api/settings.php`, `settings` table in `database/schema.sql`, `server.js`,
+  `public/js/admin-live.js`). The admin's match level and general-answers switch are saved in MySQL and used for every
+  student's answer (before, they only changed the admin's own browser). Saving writes to the audit log and tells the
+  server at once (`/api/notify?what=settings`); the server also re-reads them every 5 minutes. The level a page sends
+  is now ignored; the server decides.
+- **"Try a question" uses the real search** (new `/api/ai/preview` in `server.js`, admin only): shows which modules
+  match and what the student would get, and checks again when the level changes. No answer is written, so it
+  doesn't wait for the GPU.
+- **Admin Courses page:** removed the "Archived" filter, the "Most sections" sort and "sections" in the search box
+  (archiving and sections don't exist yet) (`admin-live.js`).
+- **No developer hints in messages** (`login.js`, `student-signup.js`, `faculty-classroom.js`).
+- **Showcase videos** (new `tools/showcase-video.mjs` + `tools/showcase-stage.html`, `tools/showcase-simple.mjs`):
+  record the real system to `logs/showcase/`. Need Chrome and ffmpeg; the music downloads once.
+- **`DEMO-GUIDE.md`:** how to run the mentor demo. Demo accounts renamed to the BISU format
+  (`bal_230418@bisu.edu.ph` student, `bal_119052@bisu.edu.ph` faculty).
+
 ## Nov 27, 2026: real Summary, Quiz and Flashcards; clickable citations; code cleanup
 
 No database change. Restart `npm start`, then press Ctrl + Shift + R once. Right after the restart the server makes

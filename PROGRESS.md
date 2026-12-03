@@ -3,7 +3,68 @@
 What is done, what is next, and what is still open. Updated at the end of each work session.
 For the details of each change (files, setup steps), see `CHANGES.md`. For every file, see `FILES.md`.
 
-Last updated: **Nov 27, 2026**
+Last updated: **Dec 2, 2026**
+
+**Where we stopped (Dec 2):** checklist B below is done. Next session: plan **Sections + enrollment** together
+(A, the biggest piece; it changes the database). The paper is at Chapter 1, so no user tests yet.
+
+## Road to a finished system (checklist made Dec 2)
+
+Everything that must be true before LearnLink is "finished": real teachers and students use it for a semester, with
+nothing faked or missing. The demo already works; this list is what real use needs. Order = suggested build order.
+(The paper is at Chapter 1, so testing comes at the end, after the build.)
+
+### A. Features to build
+- [ ] **Sections.** A subject has sections (BSIT 3A, 3B…), each with its own teacher and class list. Now a course has
+  one instructor (`courses` table). Biggest piece: database, faculty, admin and student apps.
+- [ ] **Enrollment without Classroom.** A course not linked to Classroom is open to *every* student. Needs join codes
+  (or admin-made class lists) so students only see their own classes. The join screens exist in `faculty.js` but are
+  hidden (no server side yet).
+- [ ] **Teacher review of quizzes / summaries / flashcards.** See and remove AI-made questions that are off (see
+  "Known limits" below).
+- [ ] **Scanned PDFs (OCR),** running locally. Now scans are marked failed and can't be used.
+- [ ] **Faculty view of unanswered questions** (asked, but not covered by the modules), so teachers know what to add.
+- [x] **AI settings saved on the server** (done Dec 2, see B).
+- [ ] **Force a password change on first login** for accounts the admin makes.
+- [ ] **Semesters:** start a new term, archive old courses and chats.
+
+### B. Things that looked done but were not: all fixed Dec 2
+- [x] **AI settings → Save** is real: match level + general answers are saved in MySQL (`settings` table,
+  `api/settings.php`), used by the server for every student's answer, and written to the audit log. "Try a question"
+  now runs the real module search (`/api/ai/preview`) instead of made-up scores, and the page says whether the
+  settings on screen are saved yet.
+- [x] Courses → Add/Remove section and Archive/Restore were already hidden on the live page (only in `?demo`);
+  the last leftovers are gone too: the "Archived" status filter, the "Most sections" sort, "sections" in the search box.
+  (Sections and archiving come with A: Sections and Semesters.)
+- [x] No developer hints in messages: `login.js`, `student-signup.js` (students) and the faculty Classroom tab
+  (was "add a Google client ID to the .env file"; now "Ask the LearnLink admin to turn it on").
+
+### C. Setup on the real campus server
+- [ ] **Google Classroom:** Google Cloud project + keys in `.env` (school account needed). Built, never connected here.
+- [ ] **Email (SMTP)** in `.env`, so sign-up and reset codes are emailed (they also show for the teacher/admin).
+- [ ] **Run on the campus server,** not a laptop: start on boot (Laragon, Ollama, `npm start`), a fixed address
+  students can open, GPU checked.
+- [ ] **Nightly backups** of MySQL and `modules/` + `storage/uploads/`, and a written restore step.
+- [ ] **HTTPS on campus Wi-Fi** (passwords now travel as plain HTTP on the network).
+- [ ] Speed meter on the student page tests public CDNs; point it at the campus server.
+- [ ] Delete unused Ollama models (see "Small fixes waiting").
+
+### D. Polish and upkeep
+- [ ] **Faculty and admin screens pass** (the student app got one Nov 21).
+- [ ] **Clean up the faculty and admin code** like the student app (old sample-data functions replaced later in
+  the same file; `admin.js` still has sample lists).
+- [ ] `/ui-check` covers only the student app; add faculty and admin.
+
+### E. Real data
+- [ ] Real modules from the teachers for every course used (IT 313: modules 1-4 are placeholder text, module 5 is
+  the wrong file, a student's IT 323 activity).
+- [ ] Real teacher and student accounts (via Classroom class lists or the admin).
+
+### F. Then test (Chapter 4-5 material)
+- [ ] Pilot with 1-2 real classes for a few weeks. Watch the queue: one GPU answers one question at a time.
+- [ ] SUS usability survey, accuracy check (~30 questions graded by a teacher), answer-time log
+  (`logs/queries.jsonl`).
+- [ ] Fix what the pilot finds.
 
 ## Goal right now: a demo that works (mentor feedback, Nov 20)
 
@@ -18,9 +79,9 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
    of time in the background. Still open: a teacher check of the quiz questions (see "Known limits" below).
 2. [x] **Clickable citations, done Nov 27:** clicking [1] opens the module and highlights the passage the answer came from.
 3. [ ] **Demo content and prep:**
-   - [ ] real modules for 2 or 3 demo courses (IT 313 is placeholder text)
-   - [ ] a pre-flight check (Ollama, MySQL, server, model loaded) before presenting
-   - [ ] a written demo script: what to click, what to say
+   - [ ] real modules for 2 or 3 demo courses (IT 313 is placeholder text, and its module 5 is the wrong file)
+   - [x] a pre-flight check (`node tools/preflight.js`, `/preflight`)
+   - [x] a written demo script, done Dec 2: `DEMO-GUIDE.md`; plus two showcase videos
 4. [x] **Screens (student app), done Nov 21:** loading placeholders, plain errors, suggestions, first-login tour,
    phone fixes. Still open: the same pass for the faculty and admin pages (they only got the loading placeholder).
 
@@ -48,18 +109,25 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
   teacher. Both give numbers for the paper. `tools/compare-models.js` already does the asking part.
 - [ ] Tune the relevance gates in `retrieval.js` on real BISU questions.
 
-### Later (after the defense)
+### Later
 
-- [ ] **Sections:** a subject split into sections A/B/C, each with its own teacher (the database has one instructor
-  per course now).
-- [ ] Terms / semesters, and archiving old courses.
-- [ ] AI settings saved on the server (the admin page settings only affect that browser).
-- [ ] Force a password change on first login for admin-made accounts.
-- [ ] Faculty enrollment / join codes (class lists come from Google Classroom for now).
-- [ ] OCR for scanned PDFs (they have no text, so they can't be used).
-- [ ] Speed meter on the student page tests public CDNs; point it at the campus server.
+The old "later" list (sections, semesters, AI settings on the server, first-login password change, join codes, OCR,
+speed meter) moved into "Road to a finished system" above: all of it is needed for a finished system.
 
 ## Done
+
+### Dec 2, 2026
+- **`DEMO-GUIDE.md`** for the mentor meeting: what to start, which account for each side, what to click and say,
+  quick fixes.
+- **Demo accounts** now use the BISU email format: student `bal_230418@bisu.edu.ph`, faculty `bal_119052@bisu.edu.ph`
+  (were `claude.preview` / `claude.teacher`); passwords reset (not written in the repo).
+- **Showcase videos** (in `logs/showcase/`, not committed): `tools/showcase-video.mjs` makes a 1-minute 1080p promo
+  with music (stage in `tools/showcase-stage.html`), `tools/showcase-simple.mjs` a plain captioned screen recording.
+  Both drive the real system.
+- **Full gap check** for a finished system: the checklist at the top of this file.
+- **Checklist B done:** real AI settings (saved, used for every answer, audited) with a real preview; no fake course
+  filters; no developer hints in messages. Checked end to end: saving "Very strict + general off" made a student's
+  off-topic question get "Not in your modules"; settings put back to Balanced + on. `/ui-check`: 0 failed, 0 errors.
 
 ### Nov 27, 2026
 - **Real Summary, Quiz and Flashcards** (`study.js`, `/api/study`, `student-study.js`): made by `gemma3:4b` from
@@ -150,5 +218,6 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
 
 ## Not committed yet
 
-As of Nov 21 (evening): the small fixes and the screens pass (`server.js`, `login.html`, `css/`, `js/`), the docs.
-(`.env` is never committed.)
+As of Dec 2: the AI settings work (`server.js`, `api/settings.php`, `database/schema.sql`, `admin-live.js`), the
+message fixes (`login.js`, `student-signup.js`, `faculty-classroom.js`), the showcase tools (`tools/showcase-*`),
+`DEMO-GUIDE.md` and the docs. (`.env` is never committed; the two PDFs in the project folder are not part of the app.)

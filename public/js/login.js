@@ -70,8 +70,8 @@ var GSMSG = {
 var LOGIN_ERR = {
   bad_login: "Wrong email or password.",
   account_disabled: "This account is disabled. Ask the admin.",
-  php_unreachable: "LearnLink can’t reach its database right now. Try again in a few minutes. (Admin: in Laragon, click Start All.)",
-  server_error: "LearnLink couldn’t read its database. Try again in a few minutes. (Admin: run php database/setup.php.)"
+  php_unreachable: "LearnLink can’t reach its database right now. Try again in a few minutes. If it keeps happening, tell your teacher.",
+  server_error: "LearnLink couldn’t read its database. Try again in a few minutes. If it keeps happening, tell your teacher."
 };
 
 /* ---- Forgot password ----

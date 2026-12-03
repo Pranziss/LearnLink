@@ -199,7 +199,7 @@ async function ask(body, hooks = {}, signal) {
   let sources = [], retrieval = "none", rq = q;
   if (!small) {
     rq = contextQuery(q, history);
-    const found = await R.search(kb, rq, { scope, allowed, level: body.lv, embed: kb.dense ? embed : null });
+    const found = await R.search(kb, rq, { scope, allowed, level: AI.level, embed: kb.dense ? embed : null });
     retrieval = found.retrieval;
     // courseId + pos (module number, from the file name "2-security-principles.md") let the app open that exact
     // module when a student taps [1], and highlight the passage.
@@ -208,7 +208,7 @@ async function ask(body, hooks = {}, signal) {
   }
   const tRetrieve = Date.now() - t0;
 
-  const general = ALLOW_GENERAL && body.gen !== false;      // the client may only turn this OFF, never force it on
+  const general = ALLOW_GENERAL && AI.general && body.gen !== false;   // .env and the admin's setting; the client may only turn it OFF
   const mode = small ? "chat" : sources.length ? "grounded" : general ? "general" : "none";
   if (hooks.onMeta) hooks.onMeta({ mode, sources, retrieval, model: MODEL, retrievalQuery: rq === q ? undefined : rq });
 
@@ -293,6 +293,20 @@ function proxyPhp(req, res, url, send) {
   req.pipe(up);
 }
 
+/* ---------- AI settings (admin → AI settings page) ----------
+   Match level (1 very loose .. 5 very strict) and general answers on/off, saved in MySQL by api/settings.php.
+   Read at start-up, when PHP says they changed (/api/notify?what=settings), and every 5 minutes as a fallback.
+   If PHP is not reachable, the last values (or Balanced + on) stay in use. */
+let AI = { level: 3, general: true };
+async function loadAiSettings() {
+  try {
+    const j = await (await fetch(`${PHP_API}/settings.php?action=get`, { signal: AbortSignal.timeout(3000) })).json();
+    if (j && j.level) AI = { level: Math.min(5, Math.max(1, +j.level)), general: j.general !== false };
+  } catch { /* PHP or MySQL not running: keep the current values */ }
+}
+loadAiSettings();
+setInterval(loadAiSettings, 5 * 60000);
+
 /* ---------- Google Classroom sync timer ---------- */
 // Every SYNC_MINUTES, ask PHP to check every linked Classroom class for new posts. Without internet the check
 // just fails and is logged; students' answers never depend on it.
@@ -354,6 +368,7 @@ http.createServer(async (req, res) => {
   if (req.method === "POST" && url.pathname === "/api/notify") {
     const ip = req.socket.remoteAddress || "";
     if (!RELOAD_KEY || req.headers["x-reload-key"] !== RELOAD_KEY || !/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) return send(403, { error: "forbidden" });
+    if (url.searchParams.get("what") === "settings") { await loadAiSettings(); return send(200, { ok: true, ai: AI }); }
     for (const c of live) c.write("event: codes\ndata: {}\n\n");
     return send(200, { ok: true, pages: live.size });
   }
@@ -364,6 +379,28 @@ http.createServer(async (req, res) => {
     buildKB(); console.log(`Reloaded: ${kb.N} passages from ${Object.keys(kb.courses).length} courses`);
     prepareStudy();                                            // changed modules get new quizzes in the background
     return send(200, { ok: true, passages: kb.N });
+  }
+
+  // Admin → AI settings → "Try a question": what would happen to this question at the chosen settings (not saved yet).
+  // Runs the real module search only (no answer is written, so it does not wait for the GPU).
+  if (req.method === "POST" && url.pathname === "/api/ai/preview") {
+    let u;
+    try { u = await whoIs(req); } catch { return send(503, { error: "php_unreachable" }); }
+    if (!u || u.role !== "admin") return send(403, { error: "forbidden" });
+    return readJson(req, async (body) => {
+      const q = String(body.q || "").trim().slice(0, 500);
+      if (!q) return send(400, { error: "empty_question" });
+      const level = Math.min(5, Math.max(1, +body.level || AI.level));
+      try {
+        const found = await R.search(kb, q, { level, embed: kb.dense ? embed : null });
+        const general = ALLOW_GENERAL && body.general !== false;
+        send(200, {
+          mode: SMALLTALK.test(q) ? "chat" : found.hits.length ? "grounded" : general ? "general" : "none",
+          sources: found.hits.map((h) => ({ title: h.c.module, course: h.c.course, match: +Math.max(h.dense, h.bm25).toFixed(2) })),
+          generalBlocked: !ALLOW_GENERAL
+        });
+      } catch (e) { send(500, { error: errCode(e) }); }
+    });
   }
 
   // Streaming answer: one JSON object per line: {type:"meta"}, many {type:"token"}, then {type:"done"} (or {type:"error"}).

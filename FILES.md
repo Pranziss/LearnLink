@@ -15,11 +15,15 @@ LearnLink has two halves:
 | File | Purpose |
 | --- | --- |
 | `PROGRESS.md` | What is done, what is next, and open questions. Updated at the end of each work session. |
+| `DEMO-GUIDE.md` | How to run the mentor demo / defense: what to start, which account for each side, what to click and say, quick fixes. |
 | `server.js` | Main Node web server (no dependencies, Node 18+). Serves `public/`, runs `/api/ai` (retrieve passages, then stream the model's answer), `/api/status`, `/api/reload`, `/api/events` (live updates by Server-Sent Events) and `/api/notify`. Applies the rate limit and the one-at-a-time GPU queue, proxies the PHP API, forwards Google sign-in callbacks (`/oauth/*`) and starts the Classroom sync every `SYNC_MINUTES`. Writes `logs/queries.jsonl`. |
 | `retrieval.js` | Search engine for the course modules. Splits `modules/**/*.md` into passages, ranks them with BM25 (keywords) and Ollama embeddings (meaning), merges the two with Reciprocal Rank Fusion, and applies the relevance gates. Caches embeddings in `.cache/`. |
 | `study.js` | Summary, Quiz and Flashcards for the course space: made by the model from one module's text (JSON in a fixed shape, checked and cleaned), kept in `.cache/study.json`, and made in the background for every module while the GPU is idle. Used by `server.js` (`/api/study`). |
 | `prompts.js` | The prompt texts the model gets: the shared persona, the rules for answering from the modules (with examples), general answers and small talk, and the Summary / Quiz / Flashcards instructions (`STUDY`). Edit here to change how LearnLink talks; `server.js` decides which rules apply. |
 | `tools/preflight.js` | Is everything ready to present? Checks settings, Ollama and the models (and loads the model), the server and that it runs the current code, PHP/MySQL, search, the made quizzes, placeholder modules, and prints the address for phones. |
+| `tools/showcase-video.mjs` | Records a ~1 minute promo video of the real system (student, faculty, admin) in a headless Chrome: animated intro, section cards, camera zooms, titles, outro and background music, 1080p: `logs/showcase/learnlink-showcase.mp4`. Takes the three accounts as `email:password` arguments; needs the server, Laragon, Ollama and ffmpeg (music downloaded once to `logs/showcase/music.mp3`). |
+| `tools/showcase-simple.mjs` | The plain version: a ~50 s screen recording of the real system with captions and a title / end card, no music (720p): `logs/showcase/learnlink-showcase-simple.mp4`. Same arguments as `showcase-video.mjs`. |
+| `tools/showcase-stage.html` | The scene the showcase video is filmed on (background, browser window around the app, camera, titles, intro/outro). Served by `showcase-video.mjs` at `/__showcase`; not part of the app. |
 | `tools/ui-check.mjs` | Clicks through the student app in a headless Chrome (fake data, no login needed) at phone and desktop size, light and dark: screenshots in `logs/ui-check/`, page errors, and what changed since the last run. |
 | `tools/compare-models.js` | Compares language models on the real retrieval and prompts (17 questions, private server copy on port 3199). Writes `logs/model-compare/`. See README, "Choosing the model". |
 | `package.json` | Project name and the `npm start` / `npm run dev` scripts. No packages to install. |
@@ -52,13 +56,14 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 | `chats.php` | Students' chat history: list, save a question and answer, delete, export all my data / delete all (RA 10173). |
 | `feedback.php` | Helpful / not helpful ratings on answers; totals and poorly rated questions for faculty. |
 | `stats.php` | Anonymous statistics for the faculty Insights tab and the admin overview. |
+| `settings.php` | AI settings from the admin page (match level, general answers): saved in MySQL, read by Node for every answer, changes written to the audit log. |
 | `google.php` | Classroom sync endpoints for teachers: connect / disconnect Google, link a class, sync now, preview, publish, skip, restore drafts. `sync_all` is called by `server.js` on a timer. |
 
 ## `database/`
 
 | File | Purpose |
 | --- | --- |
-| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sign-up requests, password resets, audit log. |
+| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sign-up requests, password resets, audit log, settings. |
 | `setup.php` | Run once (and after updates): `php database/setup.php`. Creates the database and tables, creates `.env` with a `RELOAD_KEY` if missing, adds demo accounts with random passwords, imports `modules/`. Safe to re-run. |
 | `reset_admin.php` | `php database/reset_admin.php`: prints a new admin password (creates an admin if none exists). |
 | `reset_password.php` | `php database/reset_password.php <email>`: prints a new password for any account. |
