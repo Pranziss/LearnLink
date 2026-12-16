@@ -181,9 +181,12 @@ function answerHtml(meta, text, sourcesIndex) {
   if (meta.mode === "general") return chip("General answer · AI, not from your modules", "n") + '<p style="margin:10px 0 4px;line-height:1.7">' +
     answerText(text, -1) + '</p><p class="sm" style="margin:0">Your modules didn’t cover this. Verify before using it in coursework.</p>';
   if (meta.mode === "chat") return '<p style="margin:0;line-height:1.7">' + answerText(text, -1) + "</p>";
-  return chip("From your modules · " + esc(meta.sources[0].course)) + '<p style="margin:10px 0;line-height:1.8">' + answerText(text, sourcesIndex) + "</p>" +
+  // drawn in the course's colour (citation numbers, the label), when the course is one of the student's
+  var ci = courseIndexByName(meta.sources[0].course);
+  return '<div' + (ci > -1 ? ' style="' + ccStyle(ci) + '"' : "") + ">" + chip(ic("check", 14) + "From your modules · " + esc(meta.sources[0].course), "cc") +
+    '<p style="margin:10px 0;line-height:1.8">' + answerText(text, sourcesIndex) + "</p>" +
     '<p class="sm" style="margin:0 0 8px">Numbered parts come from your modules. Any “Think of it this way” line is the AI’s own example.</p>' +
-    sourcesButton(sourcesIndex, meta.sources.length)
+    sourcesButton(sourcesIndex, meta.sources.length) + "</div>"
 }
 
 /* ---------- sources and citations ---------- */
@@ -192,7 +195,7 @@ function citeButton(sourcesIndex, n) {
   return '<button class="ct" aria-label="Open source ' + n + '" onclick="cite(' + sourcesIndex + "," + n + ')">' + n + "</button>"
 }
 function sourcesButton(sourcesIndex, count) {
-  return '<button style="font-size:12px;padding:4px 10px" onclick="showSources(' + sourcesIndex + ')">' + count + " source" + (count > 1 ? "s" : "") + "</button>"
+  return '<button class="srcb" onclick="showSources(' + sourcesIndex + ')">' + ic("book", 14) + count + " source" + (count > 1 ? "s" : "") + "</button>"
 }
 
 // The server's sources as Sources panel entries. Each says which course (courseId) and module (pos) it came from,

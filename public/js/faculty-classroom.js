@@ -200,29 +200,7 @@ function gcPrev(i) {
     mfoot('<button onclick="gcSkip(' + i + ')">Skip</button>', '<button class="p" onclick="gcApprove(' + i + ')">Publish</button>'), true);
 }
 
-/* ---- hook the tab into the course page, home banner and "Needs your attention" ---- */
-tabs = function () {
-  var c = C(), bad = issues(c), g = gcOf(c);
-  return [
-    ["mat", "Materials" + (bad ? " (" + bad + " failed)" : "")],
-    ["gc", "Classroom" + (g.linked && g.drafts.length ? " (" + g.drafts.length + ")" : "")],
-    // Join codes and requests exist only in the sample data (?demo); real class lists come from Google Classroom.
-    window.LL_DEMO ? ["enr", "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : "")] : null,
-    ["ins", "Insights"],
-    ["tst", "Test chat"]
-  ].filter(Boolean).map(function (t) {
-    return '<button class="' + (S.tab === t[0] ? "on" : "") + '" onclick="S.tab=\'' + t[0] + '\';render()">' + t[1] + '</button>';
-  }).join("");
-};
-
-course = function () {
-  var c = C();
-  return '<div class="sc">' + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + '<button class="g" aria-label="Back" onclick="S.v=\'home\';render()">←</button>' +
-    '<h2 style="font-size:20px">' + E(c.n) + '</h2>' + '<span class="chip">' + E(c.s) + '</span>' + '</div>' +
-    '<div id="cs" style="margin-left:6px">' + csum() + '</div>' + '<div class="seg" id="tb">' + tabs() + '</div>' +
-    (S.tab === "mat" ? mat() : S.tab === "gc" ? gcTab() : S.tab === "enr" ? enr() : S.tab === "ins" ? ins() : tst()) + '</div>';
-};
-
+/* ---- hook into the home banner and "Needs your attention" (the Classroom tab itself is in tabs() / course() in faculty.js) ---- */
 var _gcAttn = attnItems;
 attnItems = function () {
   var a = _gcAttn();
@@ -247,13 +225,11 @@ home = function () {
     var g = gcOf(c);
     return g.linked && g.drafts.length;
   });
-  var banner = n ? '<div class="card" style="background:var(--acb);display:flex;justify-content:space-between;align-items:center;gap:10px">' +
-    '<span style="display:flex;gap:10px;align-items:center"><span style="color:var(--ac)">' + GICON + '</span><span><b>' + n + ' new material' + (n > 1 ? "s" : "") +
-    ' from Google Classroom</b><br><span class="sm">Copied in while the campus server was online. Review them before students can use them.</span></span></span>' +
-    '<button class="p" onclick="openC(' + i + ',\'gc\')">Review</button></div>' : "";
-  // put the banner right under the greeting
-  return _gcHome().replace('<p style="color:var(--t2);margin:2px 0 14px">Here is how your course sections are doing.</p>',
-    '<p style="color:var(--t2);margin:2px 0 14px">Here is how your course sections are doing.</p>' + banner);
+  var b = n ? banner("i", "sync", n + ' new material' + (n > 1 ? "s" : "") + ' from Google Classroom',
+    "Copied in while the campus server was online. Review them before students can use them.",
+    '<button class="p" onclick="openC(' + i + ',\'gc\')">Review</button>') : "";
+  // right under the greeting
+  return _gcHome().replace("<!--banners-->", b);
 };
 render();
 

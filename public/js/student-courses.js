@@ -3,23 +3,31 @@
    ===================================================================================================================== */
 
 /* ---------- course page: the list of modules ---------- */
+// A banner in the course's colour, then one card per module: tap to pick it (the number turns into a check),
+// "Open" to read it. The bar at the bottom starts Ask / Summary / Quiz / Flashcards on the picked modules (or all).
 function courseView() {
-  var c = COURSES[S.course];
+  var c = COURSES[S.course], n = S.selected.length, count = c.modules.length;
   var modules = c.modules.map(function (m, i) {
     var on = S.selected.indexOf(i) > -1;
-    return '<div class="mod' + (on ? " on" : "") + '" onclick="toggleModule(' + i + ')"><div class="ck">' + (on ? "✓" : "") + "</div>" +
-      '<div style="flex:1;min-width:0"><b>' + moduleTitle(S.course, i) + "</b></div>" +
-      '<button style="font-size:12px;padding:4px 10px" onclick="event.stopPropagation();S.openModule=' + i + ';render()">Open</button></div>'
+    return '<div class="mod' + (on ? " on" : "") + '" role="checkbox" aria-checked="' + on + '" tabindex="0" onclick="toggleModule(' + i + ')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();toggleModule(' + i + ')}">' +
+      '<span class="num">' + (on ? ic("check", 20) : (m.num < 10 ? "0" : "") + m.num) + "</span>" +
+      '<div style="flex:1;min-width:0"><b>' + esc(m.title) + "</b><small>Module " + m.num + (on ? " · picked" : "") + "</small></div>" +
+      '<button class="mod-open" onclick="event.stopPropagation();S.openModule=' + i + ';render()">Open</button></div>'
   }).join("");
-  var main = '<div class="sc"><h2 style="margin:6px 0 0">' + esc(c.name) + "</h2>" +
-    '<p class="sm" style="margin:0 0 14px">' + [c.teacher || "No instructor assigned yet", c.college].filter(Boolean).map(esc).join(" · ") + "</p>" +
-    (c.modules.length ? '<p class="sm" style="margin:0 0 8px">Select modules to focus on, or leave none selected to use them all.</p>' :
+  var main = '<div class="sc"><div class="crs-page" style="' + ccStyle(S.course) + '">' +
+    '<header class="cbanner">' + ic(courseIconName(S.course), 190, "cbanner-bg") +
+    '<span class="cbanner-i">' + ic(courseIconName(S.course), 26) + "</span>" +
+    "<h2>" + esc(c.name) + "</h2>" +
+    '<div class="who">' + avatar(c.teacher || "?", "", 26) + "<span>" + [c.teacher || "No instructor assigned yet", c.college].filter(Boolean).map(esc).join(" · ") + "</span></div>" +
+    '<div class="pills"><span>' + count + " module" + (count === 1 ? "" : "s") + "</span>" + (n ? "<span>" + n + " picked</span>" : "") + "</div></header>" +
+    (count ? '<div class="sech-row"><h3 class="sech">Modules</h3><span class="sm">Tap to pick, or leave none to use them all</span></div>' :
       '<div class="card"><b>No modules yet</b><p class="sm" style="margin:4px 0 0">Your teacher hasn’t published any modules for this course. Check back later.</p></div>') +
-    modules + "</div>";
-  var n = S.selected.length;
-  var bar = '<div class="fl"><span class="chip n">Applies to ' + (n ? n + " selected module" + (n > 1 ? "s" : "") : "all modules") + "</span>" +
-    '<div class="bar"><button class="p" onclick="openSpace(\'ask\')">Ask a question</button><button onclick="openSpace(\'sum\')">Summary</button>' +
-    '<button onclick="openSpace(\'quiz\')">Quiz</button><button onclick="openSpace(\'fc\')">Flashcards</button></div></div>';
+    modules + "</div></div>";
+  var bar = count ? '<div class="fl"><span class="chip n">Applies to ' + (n ? n + " picked module" + (n > 1 ? "s" : "") : "all modules") + "</span>" +
+    '<div class="bar"><button class="p" onclick="openSpace(\'ask\')">' + ic("chat", 20) + "Ask</button>" +
+    '<button onclick="openSpace(\'sum\')">' + ic("summary", 20) + "Summary</button>" +
+    '<button onclick="openSpace(\'quiz\')">' + ic("quiz", 20) + "Quiz</button>" +
+    '<button onclick="openSpace(\'fc\')">' + ic("cards", 20) + "Flashcards</button></div></div>" : "";
   return { main: main, side: bar }
 }
 
@@ -101,7 +109,7 @@ function liveModuleViewer(V, mod) {
 }
 
 /* ---------- course space ---------- */
-var SPACE_TABS = [["ask", "Ask"], ["sum", "Summary"], ["quiz", "Quiz"], ["fc", "Flashcards"]];
+var SPACE_TABS = [["ask", "Ask", "chat"], ["sum", "Summary", "summary"], ["quiz", "Quiz", "quiz"], ["fc", "Flashcards", "cards"]];
 
 function openSpace(tab) {
   leaveGuard(function () {
@@ -132,14 +140,14 @@ function spaceView() {
   var scope = S.selected.length ? S.selected.slice().sort().map(function (i) {
     return '<span class="chip">' + moduleTitle(S.course, i) + '<button aria-label="Remove module" onclick="removeFromScope(' + i + ')">✕</button></span>'
   }).join("") : '<span class="chip n">All modules in ' + esc(c.name) + "</span>";
-  var head = '<div class="sc"><div style="display:flex;align-items:center;gap:8px"><button class="g" aria-label="Back to modules" onclick="leaveGuard(function(){S.view=\'course\';render()})">←</button><b>' +
-    esc(c.name) + "</b></div>" +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 12px"><span class="sm">Scope</span>' + scope + "</div>" +
+  var head = '<div class="sc"><div class="space" style="' + ccStyle(S.course) + '"><div class="space-h"><button class="g" aria-label="Back to modules" onclick="leaveGuard(function(){S.view=\'course\';render()})">' + ic("left", 20) + "</button>" +
+    courseBadge(S.course, 36) + "<b>" + esc(c.name) + "</b></div>" +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 14px"><span class="sm">Scope</span>' + scope + "</div>" +
     '<div class="seg">' + SPACE_TABS.map(function (t) {
-      return '<button class="' + (S.spaceTab === t[0] ? "on" : "") + '" onclick="openSpace(\'' + t[0] + "')\">" + t[1] + "</button>"
+      return '<button class="' + (S.spaceTab === t[0] ? "on" : "") + '" onclick="openSpace(\'' + t[0] + "')\">" + ic(t[2], 17) + t[1] + "</button>"
     }).join("") + "</div>";
   var tab = S.spaceTab === "ask" ? spaceAskTab() : S.spaceTab === "sum" ? summaryTab() : S.spaceTab === "quiz" ? quizTab() : flashcardsTab();
-  return { main: head + tab + "</div>" }
+  return { main: head + tab + "</div></div>" }
 }
 
 /* Ask tab: questions about the modules in scope */
@@ -190,7 +198,8 @@ function spaceAsk(text) {
 function summaryTab() {
   var st = studyFor("summary");
   return st.modules.map(function (x) {
-    var head = "<b>" + moduleTitle(S.course, x.module) + "</b>";
+    var mod = COURSES[S.course].modules[x.module];
+    var head = '<div class="sum-h"><span class="num">' + (mod.num < 10 ? "0" : "") + mod.num + "</span><b>" + esc(mod.title) + "</b></div>";
     if (x.state === "loading") return '<div class="card" style="margin-bottom:10px">' + head + '<div style="margin-top:10px">' + typingDots("Making the summary…") +
       skeleton(["100%", "92%", "96%", "70%"]) + "</div></div>";
     if (x.state === "error") return '<div class="card" style="margin-bottom:10px">' + head + studyProblem("summary", x.error) + "</div>";
@@ -239,20 +248,35 @@ function quizTab() {
   if (st.loading) return studyWaiting(st, "quiz");
   if (!st.ready.length) return studyFailed("quiz", st);
   var qs = quizQuestions();
-  if (S.quizIndex >= qs.length) return '<div class="card" style="text-align:center;padding:24px"><div class="sm">Quiz complete</div>' +
-    '<div style="font-size:28px;font-weight:600;margin:4px 0 6px">' + S.quizScore + " / " + qs.length + "</div>" +
-    '<p class="sm" style="margin:0 0 12px">' + (S.quizScore === qs.length ? "Perfect score!" : S.quizScore >= qs.length / 2 ? "Nice work. Review the ones you missed in the modules." : "Read the modules again, then try once more.") + "</p>" +
-    '<button onclick="S.quizIndex=0;S.quizScore=0;S.quizAnswer=null;render()">Try again</button></div>' + aiNote();
-  var Q = qs[S.quizIndex], picked = S.quizAnswer;
-  return studyFailed("quiz", st) +
-    '<p class="sm">Question ' + (S.quizIndex + 1) + " of " + qs.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, Q.module) : "") + "</p>" +
-    '<p style="font-weight:600;margin:0 0 12px">' + esc(Q.question) + "</p>" +
+  if (S.quizIndex >= qs.length) return quizResults(qs.length);
+  var Q = qs[S.quizIndex], picked = S.quizAnswer, right = picked === Q.answer;
+  // progress: one segment per question; done ones green, the current one gold (or green / red once answered)
+  var steps = '<div class="qprog" aria-hidden="true">' + qs.map(function (x, i) {
+    return "<i" + (i < S.quizIndex ? ' class="done"' : i === S.quizIndex ? ' class="' + (picked === null ? "now" : right ? "done" : "miss") + '"' : "") + "></i>"
+  }).join("") + "</div>";
+  return studyFailed("quiz", st) + steps +
+    '<p class="sm" style="margin:10px 0 4px">Question ' + (S.quizIndex + 1) + " of " + qs.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, Q.module) : "") + "</p>" +
+    '<p class="qq">' + esc(Q.question) + "</p>" +
     Q.options.map(function (o, i) {
-      return '<button class="opt' + (picked === null ? "" : i === Q.answer ? " ok" : i === picked ? " bad" : "") + '" onclick="pickAnswer(' + i + ')">' + esc(o) + "</button>"
+      return '<button class="opt' + (picked === null ? "" : i === Q.answer ? " ok" : i === picked ? " bad" : "") + '" onclick="pickAnswer(' + i + ')"><span class="key">' + "ABCDEF"[i] + "</span><span>" + esc(o) + "</span></button>"
     }).join("") +
-    (picked !== null ? (Q.why ? '<p class="sm" style="margin:4px 0 10px;line-height:1.6">' + esc(Q.why) + "</p>" : "") +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><span class="sm">' + (picked === Q.answer ? "Correct" : "Not quite. The answer is highlighted.") + "</span>" +
-      '<button class="p" onclick="S.quizIndex++;S.quizAnswer=null;render()">' + (S.quizIndex + 1 === qs.length ? "Finish" : "Next") + "</button></div>" : "") + aiNote()
+    (picked !== null ? '<div class="qfb ' + (right ? "ok" : "bad") + '"><b>' + (right ? "Nice, that’s right!" : "Not quite. The answer is highlighted.") + "</b>" +
+      (Q.why ? "<p>" + esc(Q.why) + "</p>" : "") + "</div>" +
+      '<button class="p qnext" onclick="S.quizIndex++;S.quizAnswer=null;render()">' + (S.quizIndex + 1 === qs.length ? "Finish" : "Next") + "</button>" : "") + aiNote()
+}
+// The end of a quiz: the score as a ring, a word about it, and what to do next.
+function quizResults(total) {
+  var pct = total ? Math.round(S.quizScore / total * 100) : 0, r = 54, len = 2 * Math.PI * r;
+  var word = S.quizScore === total ? "Perfect score!" : pct >= 50 ? "Nice work!" : "Keep going!";
+  var tip = S.quizScore === total ? "You got every question right." : pct >= 50 ? "Review the ones you missed in the modules." : "Read the modules again, then try once more.";
+  return '<div class="card qres' + (pct >= 50 ? " good" : "") + '">' +
+    (pct >= 50 ? '<div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' : "") +
+    '<div class="ring"><svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="' + r + '" class="ring-bg"/>' +
+    (pct ? '<circle cx="70" cy="70" r="' + r + '" class="ring-fg" stroke-dasharray="' + (len * pct / 100).toFixed(1) + " " + len.toFixed(1) + '" transform="rotate(-90 70 70)"/>' : "") + "</svg>" +
+    "<div><b>" + pct + "%</b><span>" + S.quizScore + " of " + total + " right</span></div></div>" +
+    '<div class="sm" style="margin-top:4px">Quiz complete</div><h3>' + word + "</h3><p>" + tip + "</p>" +
+    '<div class="qres-acts"><button class="p" onclick="S.quizIndex=0;S.quizScore=0;S.quizAnswer=null;render()">' + ic("retry", 17) + "Try again</button>" +
+    '<button onclick="openSpace(\'fc\')">' + ic("cards", 17) + "Flashcards</button></div></div>" + aiNote()
 }
 function pickAnswer(i) {
   if (S.quizAnswer !== null) return;
@@ -275,11 +299,12 @@ function flashcardsTab() {
   if (!st.ready.length) return studyFailed("cards", st);
   var cards = flashcards(), k = cards[S.cardIndex] || cards[0];
   return studyFailed("cards", st) +
-    '<p class="sm" style="text-align:center">Card ' + (S.cardIndex + 1) + " of " + cards.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, k.module) : "") + "</p>" +
-    '<div class="card" onclick="S.cardFlipped=!S.cardFlipped;render()" style="cursor:pointer;min-height:170px;display:grid;place-items:center;text-align:center;padding:22px"><div>' +
-    '<div class="sm">' + (S.cardFlipped ? "Answer" : "Question") + '</div><p style="font-size:17px;margin:6px 0 0">' + esc(S.cardFlipped ? k.back : k.front) + "</p></div></div>" +
+    '<div class="qprog" aria-hidden="true">' + cards.map(function (x, i) { return "<i" + (i < S.cardIndex ? ' class="done"' : i === S.cardIndex ? ' class="now"' : "") + "></i>" }).join("") + "</div>" +
+    '<p class="sm" style="text-align:center;margin:10px 0">Card ' + (S.cardIndex + 1) + " of " + cards.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, k.module) : "") + "</p>" +
+    '<div class="card fc' + (S.cardFlipped ? " back" : "") + '" onclick="S.cardFlipped=!S.cardFlipped;render()" role="button" tabindex="0" aria-label="Flip the card" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();this.click()}"><div>' +
+    '<div class="fc-k">' + (S.cardFlipped ? "Answer" : "Question") + '</div><p>' + esc(S.cardFlipped ? k.back : k.front) + "</p></div></div>" +
     '<p class="sm" style="text-align:center">Tap the card to flip</p>' +
-    '<div style="display:flex;gap:8px;justify-content:center"><button onclick="nextCard(-1)">Previous</button><button onclick="nextCard(1)">Next</button></div>' + aiNote()
+    '<div class="fc-nav"><button onclick="nextCard(-1)">' + ic("left", 18) + "Previous</button><button class=\"p\" onclick=\"nextCard(1)\">Next" + ic("right", 18) + "</button></div>" + aiNote()
 }
 function nextCard(step) {
   var n = flashcards().length;

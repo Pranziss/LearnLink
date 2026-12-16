@@ -110,3 +110,35 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--bd2) transparent;
 }
+
+/* ---------- UI refresh (Dec 2026): course colours, hero, sidebar ----------
+   Each course gets one of six colours (picked by course id, see courseColor() in student-core.js). They work in both
+   themes: white text and icons sit on them, and tints are mixed from them in student.css with color-mix(). */
+:root {
+  --c1: #0B8478;      /* teal */
+  --c2: #6E56CF;      /* violet */
+  --c3: #C2410C;      /* orange */
+  --c4: #BE185D;      /* rose */
+  --c5: #2B8A3E;      /* green */
+  --c6: #0369A1;      /* sky */
+  --hero1: #002583;   /* home "What do you want to study" box */
+  --hero2: #0A1F63;
+  --sbb2: #06164A;    /* sidebar gradient end */
+  --gold: #FFB800;
+  --gold-tx: #0B1B47; /* text on gold */
+  --shadow2: 0 2px 4px rgba(11, 27, 71, .06), 0 18px 36px -16px rgba(11, 27, 71, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hero1: #1A2C80;
+    --hero2: #111C55;
+    --sbb2: #070E2E;
+    --shadow2: 0 2px 4px rgba(0, 0, 0, .35), 0 18px 36px -16px rgba(0, 0, 0, .8);
+  }
+}
+:root[data-theme="dark"] {
+  --hero1: #1A2C80;
+  --hero2: #111C55;
+  --sbb2: #070E2E;
+  --shadow2: 0 2px 4px rgba(0, 0, 0, .35), 0 18px 36px -16px rgba(0, 0, 0, .8);
+}

@@ -122,10 +122,10 @@ var REASONS = ["Missing source", "Doesn’t match my notes", "Answer was too sho
 // message.rating: 1 helpful, -1 not helpful, 0 none. askReason: show the reasons after 👎. reason: the one picked.
 function ratingBar(m) {
   if (!m.messageId) return "";
-  var b = "font-size:12px;padding:3px 10px;", on = "background:var(--acb);border-color:var(--ac);";
-  var h = '<div class="sm" style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span>Was this helpful?</span>' +
-    '<button aria-label="Helpful" style="' + b + (m.rating === 1 ? on : "") + '" onclick="rate(' + m.messageId + ',1)">👍</button>' +
-    '<button aria-label="Not helpful" style="' + b + (m.rating === -1 ? on : "") + '" onclick="rate(' + m.messageId + ',-1)">👎</button>';
+  var b = "font-size:12px;padding:3px 10px;";
+  var h = '<div class="rate sm"><span>Was this helpful?</span>' +
+    '<button class="thumb' + (m.rating === 1 ? " on" : "") + '" aria-label="Helpful" aria-pressed="' + (m.rating === 1) + '" onclick="rate(' + m.messageId + ',1)">' + ic("thumb", 16) + "</button>" +
+    '<button class="thumb down' + (m.rating === -1 ? " on" : "") + '" aria-label="Not helpful" aria-pressed="' + (m.rating === -1) + '" onclick="rate(' + m.messageId + ',-1)">' + ic("thumb", 16) + "</button>";
   if (m.askReason) h += '<span style="width:100%">What was wrong?</span>' + REASONS.map(function (w, i) {
     return '<button style="' + b + '" onclick="rateReason(' + m.messageId + "," + i + ')">' + w + "</button>"
   }).join("");

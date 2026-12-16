@@ -81,12 +81,12 @@ var AU = [
   ["Oct 19, 9:12 AM", "Admin", "Changed match level to 3"]
 ];
 var LB = ["Very loose", "Loose", "Balanced", "Strict", "Very strict"], TH = [.3, .45, .6, .75, .85], NAV = [
-  ["home", "Overview"],
-  ["users", "Users"],
-  ["crs", "Courses"],
-  ["ai", "AI settings"],
-  ["pv", "Privacy"],
-  ["an", "Analytics"]
+  ["home", "Overview", "home"],
+  ["users", "Users", "people"],
+  ["crs", "Courses", "book"],
+  ["ai", "AI settings", "spark"],
+  ["pv", "Privacy", "lock"],
+  ["an", "Analytics", "chart"]
 ];
 var S = {
   cx: {},
@@ -140,16 +140,17 @@ function render() {
 }
 
 function app() {
-  var side = S.sb ? '<aside id="sb"><div style="font-weight:800;font-size:16px;padding:4px 10px 12px">LearnLink <span class="chip pr">Admin</span></div>' +
+  var side = S.sb ? '<aside id="sb"><div class="brand">' + botIcon(30) + '<b>LearnLink</b><span class="role">Admin</span></div>' +
     NAV.map(function (n) {
-    return '<button class="it' + (S.v === n[0] ? " on" : "") + '" onclick="go(\'' + n[0] + '\')"><span>' +
+    return '<button class="it' + (S.v === n[0] ? " on" : "") + '" onclick="go(\'' + n[0] + '\')">' + ic(n[2], 18) + '<span>' +
       n[1] + "</span>" + (n[0] === "pv" && pend() ? '<span class="nb">' + pend() + "</span>" : "") + "</button>"
-  }).join("") + '</aside>' : "";
-  var tb = '<div class="top"><div style="display:flex;align-items:center;gap:8px"><button class="g" aria-label="Menu" onclick="S.sb=!S.sb;render()" style="font-size:18px">☰</button><b>' +
+  }).join("") + '<div class="sb-foot"><div class="me">' + kitAvatar("Admin", "", 36) + '<span class="crs-t"><span>Admin</span><small>admin@bisu.edu.ph</small></span></div>' +
+    '<button class="it" onclick="doLogout()">' + ic("logout", 18) + 'Log out</button></div></aside>' : "";
+  var tb = '<div class="top"><div style="display:flex;align-items:center;gap:8px"><button class="g" aria-label="Menu" onclick="S.sb=!S.sb;render()">' + ic("menu", 22) + '</button><b>' +
     (NAV.filter(function (n) {
     return n[0] === S.v
-  })[0][1]) + '</b></div><button class="g" aria-label="Profile" onclick="event.stopPropagation();S.pm=!S.pm;render()" style="padding:2px"><span style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acb);color:var(--ac);font-weight:800;font-size:12px">AD</span></button></div>';
-  var dd = S.pm ? '<div class="dd"><div style="cursor:default"><b>Admin</b><br><span class="sm">admin@bisu.edu.ph</span></div><div onclick="doLogout()" style="color:var(--er)">Log out</div></div>' : "";
+  })[0][1]) + '</b></div><button class="g" aria-label="Profile" onclick="event.stopPropagation();S.pm=!S.pm;render()" style="padding:2px">' + kitAvatar("Admin", "", 34) + '</button></div>';
+  var dd = S.pm ? '<div class="dd"><div style="cursor:default"><b>Admin</b><br><span class="sm">admin@bisu.edu.ph</span></div><div onclick="doLogout()" style="color:var(--er)">' + ic("logout", 16) + 'Log out</div></div>' : "";
   var b = { home: home, users: users, crs: crs, ai: ai, pv: pv, an: an }[S.v]();
   return '<div id="app" onclick="if(S.pm){S.pm=false;render()}">' + side + "<main>" + tb + '<div class="sc">' +
     b + "</div></main>" + dd + "</div>"
@@ -464,24 +465,35 @@ function qM() {
 }
 
 /* ===== overview page ===== */
+// A notice with an icon and one button. kind: "w" (gold), "e" (red), "i" (blue). Same as the faculty home page.
+function banner(kind, icon, title, sub, button) {
+  return '<div class="card note ' + kind + '"><span class="note-i">' + ic(icon, 20) + '</span><span class="note-t"><b>' + title + '</b><span>' + sub + '</span></span>' + button + '</div>'
+}
+
 function home() {
   var nc = CRS.filter(cAtt).length, w = DAYS(7), td = w[6], yd = w[5], dq = yd.t ? Math.round((td.t - yd.t) / yd.t * 100) : 0,
     secs = CRS.reduce(function (a, c) {
     return a + c.s.length
   }, 0);
-  var stat = function (fn, l, v, sub) {
-    return '<button class="card stat" onclick="' + fn + '()"><div class="sm">' + l + '</div><div class="big">' +
-      v + "</div>" + sub + '<div class="hint">View details</div></button>'
+  var stat = function (fn, l, v, sub, icon) {
+    return '<button class="card stat" onclick="' + fn + '()"><span class="si">' + ic(icon, 20) + '</span><div class="sm">' + l + '</div><div class="big">' +
+      v + "</div>" + sub + '<div class="hint">View details ' + ic("right", 14) + '</div></button>'
   };
-  return '<h2 style="font-size:22px;margin-top:6px">Welcome back, Admin</h2><p style="color:var(--t2);margin:2px 0 14px">Here is how LearnLink is doing today.</p>' +
-    (pend() ? '<div class="card" style="background:var(--bt);display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>' +
-    pend() + " data request" + (pend() > 1 ? "s" : "") + ' waiting</b><br><span class="sm" style="color:var(--wt)">Students asked to export or delete their data.</span></span><button class="p" onclick="S.pt=\'req\';go(\'pv\')">Review</button></div>' : "") +
-    (nc ? '<div class="card" style="background:var(--erb);display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>' +
-    nc + " course" + (nc > 1 ? "s" : "") + ' need' + (nc > 1 ? "" : "s") + ' attention</b><br><span class="sm" style="color:var(--er)">Some sections have no active instructor, so no one can upload materials.</span></span><button class="p" onclick="goCrs({att:true})">Fix now</button></div>' : "") +
-    '<div class="cg">' + stat("stuM", "Students", ADM.stu.toLocaleString(), '<div class="dl">+' + ADM.stuW + ' this week</div>') + stat("facM",
-    "Faculty", ADM.fac, '<div class="dl">+' + ADM.facW + ' this week</div>') + stat("crsM", "Courses", CRS.length, '<div class="sm">' +
-    secs + " section" + (secs === 1 ? "" : "s") + "</div>") + stat("qM", "Questions today", td.t, '<div class="' +
-    (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>") + "</div>" + '<div class="card"><b>Quick actions</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button onclick="nav(\'users\',function(){addU(\'Student\')})">Add student</button><button onclick="nav(\'users\',function(){addU(\'Faculty\')})">Add faculty</button><button onclick="nav(\'crs\',function(){addC()})">Create course</button><button onclick="go(\'ai\')">AI settings</button><button onclick="go(\'an\')">View analytics</button></div></div>' +
+  var qa = function (go, icon, l) { return '<button class="qa" onclick="' + go + '">' + ic(icon, 18) + l + '</button>' };
+  var d = new Date(), h = d.getHours();
+  return '<div class="hello"><span>' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + '</span><h1>' +
+    (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + ', Admin</h1><p>Here is how LearnLink is doing today.</p></div>' +
+    (pend() ? banner("w", "lock", pend() + " data request" + (pend() > 1 ? "s" : "") + ' waiting', "Students asked to export or delete their data.",
+      '<button class="p" onclick="S.pt=\'req\';go(\'pv\')">Review</button>') : "") +
+    (nc ? banner("e", "alert", nc + " course" + (nc > 1 ? "s" : "") + ' need' + (nc > 1 ? "" : "s") + ' attention', "Some sections have no active instructor, so no one can upload materials.",
+      '<button class="p" onclick="goCrs({att:true})">Fix now</button>') : "") +
+    '<div class="cg">' + stat("stuM", "Students", ADM.stu.toLocaleString(), '<div class="dl">+' + ADM.stuW + ' this week</div>', "people") + stat("facM",
+    "Faculty", ADM.fac, '<div class="dl">+' + ADM.facW + ' this week</div>', "cap") + stat("crsM", "Courses", CRS.length, '<div class="sm">' +
+    secs + " section" + (secs === 1 ? "" : "s") + "</div>", "book") + stat("qM", "Questions today", td.t, '<div class="' +
+    (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>", "chat") + "</div>" +
+    '<h3 class="sech">Quick actions</h3><div class="qas">' + qa("nav(\'users\',function(){addU(\'Student\')})", "userplus", "Add student") +
+    qa("nav(\'users\',function(){addU(\'Faculty\')})", "userplus", "Add faculty") + qa("nav(\'crs\',function(){addC()})", "plus", "Create course") +
+    qa("go(\'ai\')", "spark", "AI settings") + qa("go(\'an\')", "chart", "View analytics") + '</div>' +
     achart() + '<div class="two">' + crsRates() + recentAct() + "</div>"
 }
 /* users */
@@ -698,7 +710,7 @@ function ulist() {
   if (!a.length) return '<p class="sm" style="padding:8px 0">No users match these filters.</p>';
   return '<div style="overflow-x:auto"><table class="tb"><thead><tr><th>User</th><th>Role</th><th>College</th><th>Date joined</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>' +
     a.map(function (u) {
-    return '<tr><td><b>' + E(u.n) + '</b><div class="sm">' + E(u.e) + " · " + E(u.sid || u.eid || "") + '</div></td><td><span class="chip' +
+    return '<tr><td><div class="who">' + kitAvatar(u.n, "", 36) + '<span><b>' + E(u.n) + '</b><div class="sm">' + E(u.e) + " · " + E(u.sid || u.eid || "") + '</div></span></div></td><td><span class="chip' +
       (u.r === "Faculty" ? "" : " pr") + '">' + u.r + '</span></td><td title="' + E(COLG[u.col] ? COLG[u.col][0] : u.col || "") + '">' +
       u.col + "</td><td>" + fmtD(u.j) + "</td><td>" + stChip(u.st) + '</td><td style="text-align:right;white-space:nowrap"><button style="font-size:12px;padding:4px 12px" onclick="editU(' +
       u.id + ')">Edit</button> <button class="dng" style="font-size:12px;padding:4px 12px" onclick="delU(' +
@@ -1120,7 +1132,7 @@ function ccard(c) {
   var open = S.cx[c.id] !== false, att = cAtt(c), arch = c.st === "archived", ins = cFac(c), sb = 'style="font-size:12px;padding:4px 12px"';
   var h = '<div class="card' + (arch ? " arch" : "") + '" id="c' + c.id + '"><div class="chd"><button class="g chv" aria-expanded="' +
     open + '" aria-label="' + (open ? "Collapse " : "Expand ") + EA(c.n) + '" onclick="tgC(' + c.id + ')">' +
-    (open ? "▾" : "▸") + '</button><div style="flex:1;min-width:160px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">' +
+    ic(open ? "down" : "right", 18) + '</button>' + kitBadge(courseIconFor(c.n), courseHue(c.dbid != null ? c.dbid : c.id), 40) + '<div style="flex:1;min-width:160px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">' +
     E(c.n) + '</b><span class="chip">' + E(c.c) + "</span>" + (arch ? '<span class="chip fl">Archived</span>' : '<span class="chip ok">Active</span>') +
     (att ? '<span class="chip pr">Needs attention</span>' : "") + '</div><div class="sm">' + E(colLbl(c.col)) +
     " · " + E(c.term) + '</div></div><div class="cact"><button ' + sb + ' onclick="editC(' + c.id + ')">Edit</button><button ' +
@@ -1136,7 +1148,7 @@ function ccard(c) {
     h += '<div class="row"><span style="width:96px;font-weight:700">' + E(s.sec) + '</span><span class="sm" style="width:96px">' +
       (s.stu ? s.stu + " students" : "No students yet") + '</span>' + fsel("", bad ? "" : s.fac, "Instructor for " +
       c.n + " " + s.sec, bad, 'data-m="sec" data-c="' + c.id + '" data-s="' + si + '"') + '<button class="g dng" aria-label="Remove section ' +
-      EA(s.sec) + '" onclick="delS(' + c.id + "," + si + ')" style="padding:4px 10px">✕</button></div>' + (bad &&
+      EA(s.sec) + '" onclick="delS(' + c.id + "," + si + ')" style="padding:4px 10px">' + ic("x", 16) + '</button></div>' + (bad &&
       s.fac ? '<div class="er" style="margin:-2px 0 6px">' + E(s.fac) + " is not an active faculty account. Choose another instructor.</div>" : "")
   });
   return h + '<div class="row"><input id="ns' + c.id + '" aria-label="New section" placeholder="New section, like BSIT 4A" style="flex:1;min-width:150px" onkeydown="if(event.key===\'Enter\')addS(' +

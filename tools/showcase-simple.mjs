@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "http://127.0.0.1:3000";
 const W = 1280, H = 720;
-const QUESTION = "What is the CIA triad?", COURSE = "Information Assurance", FAC_COURSE = "IT 313CCIS";
+const QUESTION = "What is the CIA triad?", COURSE = "Information Assurance", FAC_COURSE = process.env.SHOWCASE_FAC_COURSE || "IT 313CCIS";   // the faculty sidebar item: course name + college
 const OUT = path.join(ROOT, "logs", "showcase"), FRAMES = path.join(OUT, "frames-simple");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -65,7 +65,7 @@ const ev = async (js, top = false) => {
     var F=document.getElementById('fr'),W=(!${top}&&F&&F.classList.contains('show'))?F.contentWindow:window,d=W.document;
     function q(s){return d.querySelector(s)}
     function vis(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0}
-    function find(t,sel){return [].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,.card,[onclick]')).filter(function(x){return vis(x)&&x.textContent.trim()===t})[0]}
+    function find(t,sel){return [].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,.card,[onclick]')).filter(function(x){return vis(x)&&(x.getAttribute('data-t')||x.textContent.trim())===t})[0]}
     ${js}})()` });
   if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).split("\n")[0]);
   return r.result.value;

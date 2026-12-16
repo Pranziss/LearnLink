@@ -15,6 +15,10 @@
         "name": "IT 313",
         "college": "CCIS"
     },
+    "javatest": {
+        "name": "JAVATEST",
+        "college": "CCIS"
+    },
     "prof-elec-2": {
         "name": "Prof Elec 2",
         "college": "CCIS"

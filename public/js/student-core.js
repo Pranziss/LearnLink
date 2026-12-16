@@ -42,7 +42,6 @@ var S = {
 
   // sidebar
   sidebarOpen: !isPhone(),
-  coursesOpen: true,        // "Courses enrolled" list expanded
   searchOpen: false,        // "Search chats" box shown
   searchText: "",
 
@@ -96,6 +95,11 @@ var BUSY = false;          // an answer is being written: no new question until 
 var STOP = null;           // while an answer streams: a function that stops it (the send button becomes Stop)
 
 function displayName() { return ME.username || "maria_santos" }
+// The first name for the greeting: "maria_santos" → "Maria".
+function firstName() {
+  var f = displayName().replace(/[_.]+/g, " ").trim().split(/\s+/)[0] || "";
+  return f ? f[0].toUpperCase() + f.slice(1) : ""
+}
 
 // "Module N: Title" for module m of course c, safe for HTML.
 function moduleTitle(c, m) {
@@ -176,10 +180,6 @@ function toggleSidebar() { S.sidebarOpen ? closeSidebar() : (S.sidebarOpen = tru
 function closeSidebarOnPhone() { if (isPhone()) S.sidebarOpen = false }
 
 /* ---------- small pieces of HTML used in many places ---------- */
-// The LearnLink robot.
-function botIcon(size) {
-  return '<svg width="' + size + '" height="' + Math.round(size * 1.1) + '" viewBox="0 0 40 44" style="flex-shrink:0;display:block" role="img" aria-label="LearnLink AI"><line x1="20" y1="8.5" x2="20" y2="4" stroke="#FFB800" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="3.6" r="2.6" fill="#FFB800" stroke="#fff" stroke-width="1"/><path d="M3 26A17 17 0 0 1 37 26Z" fill="#002583"/><path d="M3 26A17 17 0 0 0 37 26Z" fill="#FFB800"/><circle cx="20" cy="26" r="17" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="14" cy="22" r="3.6" fill="#fff"/><circle cx="26" cy="22" r="3.6" fill="#fff"/><circle cx="14.8" cy="22.6" r="1.9" fill="#0A1A45"/><circle cx="26.8" cy="22.6" r="1.9" fill="#0A1A45"/><circle cx="15.4" cy="21.8" r=".7" fill="#fff"/><circle cx="27.4" cy="21.8" r=".7" fill="#fff"/><circle cx="9.5" cy="31.5" r="2.2" fill="#F08A24" opacity=".55"/><circle cx="30.5" cy="31.5" r="2.2" fill="#F08A24" opacity=".55"/><path d="M15.5 31Q20 35.5 24.5 31" fill="none" stroke="#0A1A45" stroke-width="2.2" stroke-linecap="round"/></svg>'
-}
 // Three bouncing dots, with an optional status ("Writing the answer…").
 function typingDots(status) {
   return '<div class="typ" role="status"><span class="d"></span><span class="d"></span><span class="d"></span>' +
@@ -191,12 +191,31 @@ function skeleton(widths) {
 }
 // A coloured label above an answer. kind: "" (blue, from the modules), "n" (neutral), "w" (warning).
 function chip(text, kind) { return '<span class="chip' + (kind ? " " + kind : "") + '">' + text + "</span>" }
-// A student's question bubble (right side) and the robot's side of the chat (left side).
+// A student's question bubble (right side) and the robot's side of the chat (left side): the answer sits on a card
+// (.ab, which gets attrs, e.g. id="live" while streaming); "after" goes under the card (follow-up suggestions).
 function questionBubble(text) {
-  return '<div style="display:flex;justify-content:flex-end;margin:10px 0"><div style="background:var(--s1);border-radius:16px;padding:8px 14px;max-width:80%">' + esc(text) + "</div></div>"
+  return '<div class="qrow"><div class="qb">' + esc(text) + "</div></div>"
 }
-function answerRow(inner, attrs) {
-  return '<div style="display:flex;gap:10px;align-items:flex-start;margin:12px 0">' + botIcon(34) + '<div' + (attrs || "") + ' style="flex:1;min-width:0">' + inner + "</div></div>"
+function answerRow(inner, attrs, after) {
+  return '<div class="arow">' + botIcon(34) + '<div class="acol"><div class="ab"' + (attrs || "") + ">" + inner + "</div>" + (after || "") + "</div></div>"
+}
+
+/* ---------- each course's colour and icon ---------- */
+// A course keeps its colour (courseHue in ui-kit.js): picked by its database id, or its place in the list in the demo.
+// The icon comes from words in the course name (courseIconFor in ui-kit.js).
+function courseColor(i) {
+  var c = COURSES[i];
+  return courseHue(c && c.id != null ? c.id : i)
+}
+function courseIconName(i) { return courseIconFor((COURSES[i] || {}).name) }
+// style="--cc:…" for anything drawn in a course's colour (student.css uses var(--cc)).
+function ccStyle(i) { return "--cc:" + courseColor(i) }
+// The course's coloured square with its icon.
+function courseBadge(i, size) { return kitBadge(courseIconName(i), courseColor(i), size) }
+// The course whose name this is (for answers, which name their course), or -1.
+function courseIndexByName(name) {
+  for (var i = 0; i < COURSES.length; i++) if (COURSES[i].name === name) return i;
+  return -1
 }
 
 function logOut() { parent.postMessage("logout", "*") }

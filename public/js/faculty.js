@@ -496,26 +496,36 @@ function dayM(i) {
 /* ==========================================================================
        4. Main Layout & Component Renderers
        ========================================================================== */
-function app() {
-  var user = S.currentUser;
-  var userInitials = getInitials(user.name);
+// A course's colour and icon (ui-kit.js): by its database id, so it matches the student app; sample sections of the
+// same course share the first one's colour.
+function hue(i) {
+  var c = CS[i];
+  if (c && c.id != null) return courseHue(c.id);
+  for (var k = 0; k < CS.length; k++) if (CS[k].n === c.n) return courseHue(k);
+  return courseHue(i);
+}
+function badge(i, size) { return kitBadge(courseIconFor(CS[i].n), hue(i), size) }
 
-  var side = S.sb ? '<aside id="sb">' + '<button class="it' + (S.v === "home" ? " on" : "") + '" onclick="S.v=\'home\';mob();render()">Home</button>' +
+function app() {
+  var user = S.currentUser, photo = (window.FS && FS.ph) || "";   // the photo from Settings (faculty-settings.js)
+
+  var side = S.sb ? '<aside id="sb">' + '<div class="brand">' + botIcon(30) + '<b>LearnLink</b><span class="role">Faculty</span></div>' +
+    '<button class="it' + (S.v === "home" ? " on" : "") + '" onclick="S.v=\'home\';mob();render()">' + ic("home", 18) + 'Home</button>' +
     '<div class="lbl">My courses</div>' + CS.map(function (c, i) {
-    return '<button class="it' + (S.v === "course" && S.ci === i ? " on" : "") + '" onclick="openC(' + i +
-      ')">' + E(c.n) + '<div class="sm">' + E(c.s) + (c.req.length ? " · " + c.req.length + " new" : "") + '</div>' +
-      '</button>';
-  }).join("") + '<div style="margin-top:auto;border-top:1px solid var(--bd);padding-top:8px">' + '<button class="it' + (S.v === "settings" ? " on" : "") + '" onclick="openSet()">Settings</button>' +
+    return '<button class="it crs' + (S.v === "course" && S.ci === i ? " on" : "") + '" onclick="openC(' + i + ')">' + badge(i, 32) +
+      '<span class="crs-t"><span>' + E(c.n) + '</span><small>' + E(c.s) + '</small></span>' +
+      (c.req.length ? '<span class="nb">' + c.req.length + '</span>' : '') + '</button>';
+  }).join("") + '<div class="sb-foot"><div class="me">' + kitAvatar(user.name, photo, 36) + '<span class="crs-t"><span>' + E(user.name) +
+    '</span><small>Faculty</small></span></div>' + '<button class="it' + (S.v === "settings" ? " on" : "") + '" onclick="openSet()">' + ic("gear", 18) + 'Settings</button>' +
     '</div>' + '</aside>' : "";
 
-  var tb = '<div class="top">' + '<div style="display:flex;align-items:center;gap:8px">' + '<button class="g" aria-label="Menu" onclick="S.sb=!S.sb;render()" style="font-size:18px">☰</button>' +
-    '<b>LearnLink</b>' + '<span class="chip">Faculty</span>' + '</div>' + '<button class="g" aria-label="Profile" onclick="event.stopPropagation();S.pm=!S.pm;render()" style="padding:2px">' +
-    '<span style="display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acb);color:var(--ac);font-weight:800;font-size:12px">' +
-    E(userInitials) + '</span>' + '</button>' + '</div>';
+  var tb = '<div class="top">' + '<div style="display:flex;align-items:center;gap:8px">' + '<button class="g" aria-label="Menu" onclick="S.sb=!S.sb;render()">' + ic("menu", 22) + '</button>' +
+    (S.sb ? '' : botIcon(26) + '<b>LearnLink</b><span class="chip">Faculty</span>') + '</div>' + '<button class="g" aria-label="Profile" onclick="event.stopPropagation();S.pm=!S.pm;render()" style="padding:2px">' +
+    kitAvatar(user.name, photo, 34) + '</button>' + '</div>';
 
   var dd = S.pm ? '<div class="dd">' + '<div style="cursor:default"><b>' + E(user.name) + '</b><br><span class="sm">' +
-    E(user.email) + '</span></div>' + '<div onclick="S.pm=false;openSet()">My profile</div>' +
-    '<div style="color:var(--er)" onclick="localStorage.removeItem(\'learnlink_user\');parent.postMessage(\'logout\',\'*\')">Log out</div>' +
+    E(user.email) + '</span></div>' + '<div onclick="S.pm=false;openSet()">' + ic("user", 16) + 'My profile</div>' +
+    '<div style="color:var(--er)" onclick="localStorage.removeItem(\'learnlink_user\');parent.postMessage(\'logout\',\'*\')">' + ic("logout", 16) + 'Log out</div>' +
     '</div>' : "";
 
   return '<div id="app" onclick="if(S.pm){S.pm=false;render()}">' + side + '<main>' + tb + (S.v === "home" ? home() : course()) +
@@ -525,6 +535,17 @@ function app() {
 /* ==========================================================================
        5. Home
        ========================================================================== */
+// The date over a big greeting (same as the student and admin home pages; .hello in dashboard.css).
+function hello(title, sub) {
+  var d = new Date();
+  return '<div class="hello"><span>' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + '</span><h1>' + title + '</h1>' +
+    (sub ? '<p>' + sub + '</p>' : '') + '</div>';
+}
+// A notice with an icon and one button. kind: "w" (gold), "e" (red), "i" (blue).
+function banner(kind, icon, title, sub, button) {
+  return '<div class="card note ' + kind + '"><span class="note-i">' + ic(icon, 20) + '</span><span class="note-t"><b>' + title + '</b><span>' + sub + '</span></span>' + button + '</div>';
+}
+
 function home() {
   var user = S.currentUser;
   var w = aser(7), td = w[6], yd = w[5], dq = yd.t ? Math.round((td.t - yd.t) / yd.t * 100) : 0;
@@ -543,27 +564,26 @@ function home() {
     return issues(c) > 0;
   });
 
-  var stat = function (fn, l, v, sub) {
-    return '<button class="card stat" onclick="' + fn + '()"><div class="sm">' + l + '</div><div class="big">' +
-      v + "</div>" + sub + '<div class="hint">View details</div></button>';
+  var stat = function (fn, l, v, sub, icon) {
+    return '<button class="card stat" onclick="' + fn + '()"><span class="si">' + ic(icon, 20) + '</span><div class="sm">' + l + '</div><div class="big">' +
+      v + "</div>" + sub + '<div class="hint">View details ' + ic("right", 14) + '</div></button>';
   };
 
-  return '<div class="sc">' + '<h2 style="font-size:22px;margin-top:6px">' + greet() + ', ' + E(user.name) +
-    '</h2>' + '<p style="color:var(--t2);margin:2px 0 14px">Here is how your course sections are doing.</p>' +
-    (pend() ? '<div class="card" style="background:var(--bt);display:flex;justify-content:space-between;align-items:center;gap:10px">' +
-    '<span><b>' + pend() + ' join request' + (pend() > 1 ? "s" : "") + ' waiting</b><br><span class="sm" style="color:var(--wt)">Students are asking to join your courses.</span></span>' +
-    '<button class="p" onclick="openC(' + firstReq + ',\'enr\')">Review</button>' + '</div>' : "") + (bad ? '<div class="card" style="background:var(--erb);display:flex;justify-content:space-between;align-items:center;gap:10px">' +
-    '<span><b>' + bad + ' file' + (bad > 1 ? "s" : "") + ' failed to process</b><br><span class="sm" style="color:var(--er)">Students can’t get answers from them until they are fixed.</span></span>' +
-    '<button class="p" onclick="openC(' + firstBad + ',\'mat\',\'issue\')">Fix now</button>' + '</div>' : "") +
+  return '<div class="sc">' + hello(greet() + ', ' + E(user.name), "Here is how your course sections are doing.") +
+    '<!--banners-->' +
+    (pend() ? banner("w", "inbox", pend() + ' join request' + (pend() > 1 ? "s" : "") + ' waiting', "Students are asking to join your courses.",
+      '<button class="p" onclick="openC(' + firstReq + ',\'enr\')">Review</button>') : "") +
+    (bad ? banner("e", "alert", bad + ' file' + (bad > 1 ? "s" : "") + ' failed to process', "Students can’t get answers from them until they are fixed.",
+      '<button class="p" onclick="openC(' + firstBad + ',\'mat\',\'issue\')">Fix now</button>') : "") +
     '<div class="cg" style="margin-bottom:12px">' + stat("stuM", "Students", stu, '<div class="sm">' + CS.length +
-    (CS.length === 1 ? " section" : " sections") + "</div>") +
+    (CS.length === 1 ? " section" : " sections") + "</div>", "people") +
     // join requests are sample data only (?demo)
-    (window.LL_DEMO ? stat("reqM", "Join requests", pend(), pend() ? '<div class="dl" style="color:var(--wt)">Waiting for you</div>' : '<div class="dl">All caught up</div>') : "") +
-    stat("modM", "Modules live", lv + "/" + tm, '<div class="sm">' + (tm - lv) + " hidden</div>") + stat("qM",
+    (window.LL_DEMO ? stat("reqM", "Join requests", pend(), pend() ? '<div class="dl" style="color:var(--wt)">Waiting for you</div>' : '<div class="dl">All caught up</div>', "inbox") : "") +
+    stat("modM", "Modules live", lv + "/" + tm, '<div class="sm">' + (tm - lv) + " hidden</div>", "book") + stat("qM",
     "Questions this week", sum(w, function (x) {
     return x.t;
-  }), '<div class="' + (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>") +
-    "</div>" + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px"><b style="font-size:16px">My sections</b>' +
+  }), '<div class="' + (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>", "chat") +
+    "</div>" + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px"><h3 class="sech">My sections</h3>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="hq" aria-label="Search sections" placeholder="Search sections" value="' +
     EA(S.hq) + '" oninput="S.hq=this.value;refH()" style="min-width:160px">' + '<select aria-label="Sort sections" onchange="S.hs=this.value;refH()">' +
     [["name", "Sort: Name"], ["stu", "Sort: Most students"], ["req", "Sort: Most requests"]].map(function (o) {
@@ -588,8 +608,8 @@ function hlist() {
 
   return '<div class="cg">' + a.map(function (x) {
     var c = x.c, i = x.i, lv = live(c), bad = issues(c);
-    return '<div class="card click" role="button" tabindex="0" onclick="openC(' + i + ')" onkeydown="if(event.key===\'Enter\')openC(' +
-      i + ')">' + '<b style="font-size:16px">' + E(c.n) + '</b>' + '<div class="sm">' + E(c.s) + '</div>' +
+    return '<div class="card click sec" style="--cc:' + hue(i) + '" role="button" tabindex="0" onclick="openC(' + i + ')" onkeydown="if(event.key===\'Enter\')openC(' +
+      i + ')">' + '<div class="sec-h">' + badge(i, 40) + '<span><b>' + E(c.n) + '</b>' + '<div class="sm">' + E(c.s) + '</div></span></div>' +
       '<p style="margin:10px 0 6px">' + c.st + (c.st === 1 ? " student · " : " students · ") + lv + " of " + c.mods.length + " modules live</p>" +
       '<div class="bar"><i style="width:' + (c.mods.length ? lv / c.mods.length * 100 : 0) + '%"></i></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + (c.req.length ? '<button class="chip pr" onclick="event.stopPropagation();openC(' +
@@ -740,18 +760,20 @@ function csum() {
   return '<div class="cst"><span><b>' + c.st + "</b> student" + (c.st === 1 ? "" : "s") + "</span><span><b>" + live(c) + "/" + c.mods.length +
     "</b> modules live</span>" + (c.req.length ? '<button onclick="S.tab=\'enr\';render()"><b>' + c.req.length +
     "</b> pending</button>" : "") + (bad ? '<button style="color:var(--er)" onclick="S.tab=\'mat\';S.mf=\'issue\';render()"><b style="color:var(--er)">' +
-    bad + "</b> failed file" + (bad > 1 ? "s" : "") + "</button>" : "") + "<span><b>" + qWeek(c) + "</b> questions this week</span></div>";
+    bad + "</b> failed file" + (bad > 1 ? "s" : "") + "</button>" : "") + "<span><b>" + qWeek(c) + "</b> question" + (qWeek(c) === 1 ? "" : "s") + " this week</span></div>";
 }
 
 function tabs() {
-  var c = C(), bad = issues(c);
+  var c = C(), bad = issues(c), g = typeof gcOf === "function" ? gcOf(c) : null;
   return [
-    ["mat", "Materials" + (bad ? " (" + bad + " failed)" : "")],
-    ["enr", "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : "")],
-    ["ins", "Insights"],
-    ["tst", "Test chat"]
-  ].map(function (t) {
-    return '<button class="' + (S.tab === t[0] ? "on" : "") + '" onclick="S.tab=\'' + t[0] + '\';render()">' +
+    ["mat", "Materials" + (bad ? " (" + bad + " failed)" : ""), "book"],
+    g ? ["gc", "Classroom" + (g.linked && g.drafts.length ? " (" + g.drafts.length + ")" : ""), "cap"] : null,
+    // Join codes and requests exist only in the sample data (?demo); real class lists come from Google Classroom.
+    window.LL_DEMO ? ["enr", "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : ""), "people"] : null,
+    ["ins", "Insights", "chart"],
+    ["tst", "Test chat", "chat"]
+  ].filter(Boolean).map(function (t) {
+    return '<button class="' + (S.tab === t[0] ? "on" : "") + '" onclick="S.tab=\'' + t[0] + '\';render()">' + ic(t[2], 17) +
       t[1] + '</button>';
   }).join("");
 }
@@ -761,12 +783,14 @@ function refCH() {
   if ($("tb")) $("tb").innerHTML = tabs();
 }
 
+// A banner in the course's colour (name, section, the numbers), then the tabs.
 function course() {
   var c = C();
-  return '<div class="sc">' + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + '<button class="g" aria-label="Back" onclick="S.v=\'home\';render()">←</button>' +
-    '<h2 style="font-size:20px">' + E(c.n) + '</h2>' + '<span class="chip">' + E(c.s) + '</span>' + '</div>' +
-    '<div id="cs" style="margin-left:6px">' + csum() + '</div>' + '<div class="seg" id="tb">' + tabs() + '</div>' +
-    (S.tab === "mat" ? mat() : S.tab === "enr" ? enr() : S.tab === "ins" ? ins() : tst()) + '</div>';
+  return '<div class="sc"><div class="cpage" style="--cc:' + hue(S.ci) + '">' + '<header class="cbanner">' + ic(courseIconFor(c.n), 180, "cbanner-bg") +
+    '<div class="cb-top"><button class="g back" aria-label="Back" onclick="S.v=\'home\';render()">' + ic("left", 20) + '</button>' +
+    '<span class="cbanner-i">' + ic(courseIconFor(c.n), 24) + '</span><span><h2>' + E(c.n) + '</h2><span class="cb-s">' + E(c.s) + '</span></span></div>' +
+    '<div id="cs">' + csum() + '</div></header>' + '<div class="seg" id="tb">' + tabs() + '</div>' +
+    (S.tab === "mat" ? mat() : S.tab === "gc" ? gcTab() : S.tab === "enr" ? enr() : S.tab === "ins" ? ins() : tst()) + '</div></div>';
 }
 
 /* ==========================================================================
@@ -828,8 +852,8 @@ function mlist() {
     h += '<div class="card" id="m' + mi + '">' + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
       '<span style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap">' + '<button class="g chv" aria-expanded="' +
       !col + '" aria-label="' + (col ? "Expand " : "Collapse ") + EA(m.t) + '" onclick="colMod(' + mi + ')">' +
-      (col ? "▸" : "▾") + '</button>' + '<button class="ml" title="Open module" onclick="modOpen(' + mi + ')">' +
-      E(m.t) + '</button>' + '<span class="chip">' + m.f.length + " file" + (m.f.length === 1 ? "" : "s") +
+      ic(col ? "right" : "down", 18) + '</button>' + '<span class="mnum">' + ((m.t.match(/^Module\s+(\d+)/) || [])[1] || mi + 1) + '</span>' +
+      '<button class="ml" title="Open module" onclick="modOpen(' + mi + ')">' + E(m.t.replace(/^Module\s+\d+:\s*/, "")) + '</button>' + '<span class="chip">' + m.f.length + " file" + (m.f.length === 1 ? "" : "s") +
       '</span>' + (bad ? '<span class="chip fl">' + bad + " failed</span>" : "") + '<button style="font-size:12px;padding:3px 12px" onclick="modOpen(' +
       mi + ')">Open</button>' + '</span>' + '<span style="display:flex;align-items:center;gap:8px">' + '<span class="sm">' +
       (m.pub ? "Published" : "Hidden") + '</span>' + '<button class="sw' + (m.pub ? " on" : "") + '" role="switch" aria-checked="' +
@@ -843,7 +867,7 @@ function mlist() {
           mi + "," + fi + ')">' + E(f.n) + '</button></span>' + (f.src === "gc" ? '<span class="chip" title="Copied from Google Classroom">From Classroom</span>' : "") + '<span class="chip" style="background:var(--s1);color:var(--t2)">' +
           E((ext(f.n) || "file").toUpperCase()) + '</span>' + (f.st === "ready" ? '<span class="chip ok">Ready</span>' : f.st === "proc" ? '<span class="chip pr">Processing…</span>' : '<span class="chip fl">Failed: no readable text</span><button style="font-size:12px;padding:3px 10px" onclick="retry(' +
           mi + "," + fi + ')">Retry</button>') + '<button class="g" aria-label="Remove ' + EA(f.n) + '" onclick="rmM(' +
-          mi + "," + fi + ')">✕</button>' + '</div>';
+          mi + "," + fi + ')">' + ic("x", 16) + '</button>' + '</div>';
       }).join("");
       if (!m.f.length) h += '<p class="sm" style="margin:10px 0 0">No files yet. Upload one above to get started.</p>';
     }

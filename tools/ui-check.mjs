@@ -164,7 +164,7 @@ async function main() {
     const r = await send("Runtime.evaluate", { returnByValue: true, awaitPromise: true, expression: `(function(){
       var F=document.getElementById('fr'),W=F&&F.classList.contains('show')?F.contentWindow:window,d=W.document;
       function q(s){return d.querySelector(s)}
-      function btn(t,sel){var b=[].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,#tab,.card')).filter(function(x){return x.textContent.trim()===t})[0];if(!b)throw new Error('no button "'+t+'"');b.click()}
+      function btn(t,sel){var b=[].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,#tab,.card')).filter(function(x){return (x.getAttribute('data-t')||x.textContent.trim())===t})[0];if(!b)throw new Error('no button "'+t+'"');b.click()}
       function menu(t){if(!q('#sb'))q('[aria-label=Menu]').click();btn(t)}
       function ask(t){var e=d.getElementById('askInput');e.value=t;q('[aria-label=Send]').click()}
       ${js}})()` });
@@ -204,14 +204,14 @@ async function main() {
   await step("small talk", "ask('hi')", 1500);
   await step("general answer", "ask('who won the world cup')", 1500, true);
   await step("error message", "ask('please fail now')", 1500, true);
-  await step("new chat", "menu('+ New chat')", 500);
+  await step("new chat", "menu('New chat')", 500);
   await step("search chats", "menu('Search chats')", 400, true);
   await step("open saved chat", "btn('What is the CIA triad?')", 1300);
   await step("open course", "menu('Information Assurance')", 600, true);
   await step("select a module", "d.querySelectorAll('.mod')[1].click()", 300);
   await step("module from course page", "d.querySelectorAll('.mod button')[0].click()", 1300, true);
   await step("close course module", "q('[aria-label=\"Close module\"]').click()", 600);
-  await step("course space: ask", "btn('Ask a question')", 400);
+  await step("course space: ask", "btn('Ask')", 400);
   await step("course space: answer", "btn('What are the key terms?')", 2300, true);
   await step("summary", "btn('Summary')", 1200, true);
   await step("quiz", "btn('Quiz')", 1200);

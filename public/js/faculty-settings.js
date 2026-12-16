@@ -123,11 +123,4 @@ function fsPage() {
 var _fsCourse = course;
 course = function () { return S.v === "settings" ? fsPage() : _fsCourse(); };
 
-// the round initials button in the top bar shows the photo too
-var _fsApp = app;
-app = function () {
-  var h = _fsApp();
-  if (FS.ph) h = h.replace(/(<button class="g" aria-label="Profile"[^>]*>)<span style="([^"]*)">[^<]*<\/span>/,
-    '$1<span style="$2;overflow:hidden"><img src="' + FS.ph + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>');
-  return h;
-};
+// (the sidebar and top bar show the photo too: app() in faculty.js reads FS.ph)

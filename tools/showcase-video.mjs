@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "http://127.0.0.1:3000";
 const W = 1920, H = 1080, FPS = 30;
 const RATE = 0.5;                           // animation speed while recording (0.5 = half speed, twice the frames)
-const QUESTION = "What is the CIA triad?", COURSE = "Information Assurance", FAC_COURSE = "IT 313CCIS";
+const QUESTION = "What is the CIA triad?", COURSE = "Information Assurance", FAC_COURSE = process.env.SHOWCASE_FAC_COURSE || "IT 313CCIS";   // the faculty sidebar item: course name + college
 const MUSIC_URL = "https://assets.mixkit.co/music/33/33.mp3";   // "Motivating Mornings", Ahjay Stelino (Mixkit free license)
 const MUSIC_START = 6.1;                    // seconds into the track: its beat drops 6 s later, on the first section card
 const OUT = path.join(ROOT, "logs", "showcase"), FRAMES = path.join(OUT, "frames"), MUSIC = path.join(OUT, "music.mp3");
@@ -89,7 +89,7 @@ const ev = async (js) => {
     var o=sh?F.getBoundingClientRect():{left:0,top:0};
     function q(s){return d.querySelector(s)}
     function vis(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0}
-    function find(t,sel){return [].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,.card,[onclick]')).filter(function(x){return vis(x)&&x.textContent.trim()===t})[0]}
+    function find(t,sel){return [].slice.call(d.querySelectorAll(sel||'button,a,.it,.mod,.card,[onclick]')).filter(function(x){return vis(x)&&(x.getAttribute('data-t')||x.textContent.trim())===t})[0]}
     function box(e){var r=e.getBoundingClientRect();return {x:o.left+r.left,y:o.top+r.top,w:r.width,h:r.height}}
     ${js}})()` });
   if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).split("\n")[0]);

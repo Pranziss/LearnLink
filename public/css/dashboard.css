@@ -23,3 +23,139 @@
 #sb .it.on .sm {
   color: rgba(255, 255, 255, .75);
 }
+
+/* ==========================================================================
+   UI refresh (Dec 2026): the faculty and admin apps share the student app's
+   look. Same sidebar (navy gradient, logo, icons, course badges, profile),
+   greeting, notices with icons, stat tiles, course colours and banners.
+   Icons, course colours and avatars come from js/ui-kit.js; colours from theme.css.
+   A course's colour arrives as --cc; tints are mixed here so they work in both themes.
+   ========================================================================== */
+[style*="--cc"] {
+  --cct: color-mix(in srgb, var(--cc) 14%, var(--s2));
+  --cctx: color-mix(in srgb, var(--cc) 72%, var(--tx));
+}
+.ic { flex-shrink: 0; display: block; }
+.cbadge { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 30%; background: var(--cc); color: #fff; box-shadow: 0 6px 14px -8px var(--cc); }
+.av { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #FFB800, #FF8A3D); color: #0B1B47; font-weight: 900; }
+
+/* ---- sidebar ---- */
+#sb { width: 264px; padding: 16px 12px; gap: 2px; background: linear-gradient(180deg, var(--sbb) 0%, var(--sbb2) 100%); }
+#sb .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 16px; font-size: 19px; font-weight: 900; color: #fff; }
+#sb .brand .role { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: #FFB800; color: #0B1B47; font-size: 11.5px; font-weight: 900; letter-spacing: .02em; }
+#sb .it { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; font-weight: 700; color: #D6DDF5; transform: none; }
+#sb .it:hover { background: rgba(255, 255, 255, .09); transform: none; }
+#sb .it.on { background: rgba(255, 255, 255, .13); color: #fff; box-shadow: inset 3px 0 0 #FFB800; }
+#sb .it > span:not(.cbadge):not(.nb) { flex: 1; min-width: 0; }
+#sb .lbl { margin: 14px 10px 4px; padding: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #A9B6E0; }
+#sb .crs { padding: 7px 8px; color: #fff; }
+.crs-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; text-align: left; }
+.crs-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crs-t small { font-size: 12px; font-weight: 600; color: #A9B6E0; }
+#sb .nb { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: #FFB800; color: #0B1B47; font-size: 12px; font-weight: 900; }
+#sb .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); display: flex; flex-direction: column; gap: 4px; }
+#sb .me { display: flex; align-items: center; gap: 10px; padding: 4px 8px 6px; color: #fff; font-weight: 800; }
+.top .g { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0; border-radius: 12px; }
+.dd div { display: flex; align-items: center; gap: 8px; }
+.dd div[style*="cursor:default"] { display: block; }
+
+/* ---- greeting, notices, stat tiles ---- */
+.hello { margin: 6px 0 18px; }
+.hello > span { font-size: 14px; font-weight: 700; color: var(--t2); }
+.hello h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; }
+.hello p { margin: 4px 0 0; color: var(--t2); }
+.sech { margin: 24px 0 12px; font-size: 18px; font-weight: 900; }
+.card.note { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border-width: 1.5px; }
+.note-i { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 13px; }
+.note-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.note-t b { font-size: 15px; }
+.note-t span { font-size: 13px; color: var(--t2); }
+.card.note.w { background: color-mix(in srgb, #FFB800 12%, var(--s2)); border-color: color-mix(in srgb, #FFB800 45%, var(--s2)); }
+.note.w .note-i { background: #FFB800; color: #0B1B47; }
+.card.note.e { background: color-mix(in srgb, var(--er) 9%, var(--s2)); border-color: color-mix(in srgb, var(--er) 35%, var(--s2)); }
+.note.e .note-i { background: var(--er); color: var(--s2); }
+.card.note.i { background: color-mix(in srgb, var(--ac) 9%, var(--s2)); border-color: color-mix(in srgb, var(--ac) 30%, var(--s2)); }
+.note.i .note-i { background: var(--ac); color: var(--s2); }
+.cg { gap: 14px; }
+.card.stat { position: relative; padding: 16px 16px 14px; border-radius: 18px; transition: transform .18s ease, box-shadow .18s ease; }
+.card.stat:hover { transform: translateY(-3px); box-shadow: var(--shadow2); }
+.stat .si { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; background: var(--acb); color: var(--ac); }
+.cg .stat:nth-child(4n+2) .si { background: color-mix(in srgb, var(--c1) 15%, var(--s2)); color: color-mix(in srgb, var(--c1) 75%, var(--tx)); }
+.cg .stat:nth-child(4n+3) .si { background: color-mix(in srgb, var(--c2) 15%, var(--s2)); color: color-mix(in srgb, var(--c2) 75%, var(--tx)); }
+.cg .stat:nth-child(4n+4) .si { background: color-mix(in srgb, #FFB800 22%, var(--s2)); color: color-mix(in srgb, #C98A00 80%, var(--tx)); }
+.stat .big { font-size: 30px; font-weight: 900; }
+.stat .hint { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.stat .hint::after { content: none; }
+
+/* ---- cards and course colours ---- */
+.card { border-radius: 18px; }
+.card.click, .card.sec { transition: transform .18s ease, box-shadow .18s ease; }
+.card.click:hover { transform: translateY(-3px); box-shadow: var(--shadow2); }
+.card.sec { border-top: 4px solid var(--cc); }
+.sec-h { display: flex; align-items: center; gap: 12px; }
+.sec-h b { font-size: 16px; font-weight: 900; }
+.sec .bar i { background: var(--cc); }
+.qas { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.qa { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 16px; font-weight: 800; text-align: left; background: var(--s2); border: 1px solid var(--bd); box-shadow: var(--shadow); }
+.qa .ic { color: var(--ac); }
+.qa:hover { transform: translateY(-2px); box-shadow: var(--shadow2); border-color: var(--bd); }
+
+/* ---- faculty course page: banner + tabs ---- */
+.cpage .cbanner {
+  position: relative; overflow: hidden; padding: 18px 20px; margin: 4px 0 14px; border-radius: 22px; color: #fff;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--cc) 75%, #000) 0%, var(--cc) 100%);
+  box-shadow: 0 20px 40px -24px var(--cc);
+}
+.cbanner > * { position: relative; }
+.cbanner .cbanner-bg { position: absolute; right: -30px; top: -26px; opacity: .15; stroke-width: 1.2; }
+.cb-top { display: flex; align-items: center; gap: 12px; }
+.cb-top h2 { margin: 0; font-size: 24px; font-weight: 900; line-height: 1.2; }
+.cb-s { font-size: 14px; font-weight: 700; opacity: .9; }
+.cbanner .back { color: #fff; background: rgba(255, 255, 255, .18); width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 12px; }
+.cbanner .back:hover { background: rgba(255, 255, 255, .28); }
+.cbanner-i { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px; background: #fff; color: var(--cc); }
+.cbanner .cst { margin: 14px 0 0; }
+.cbanner .cst > span, .cbanner .cst > button { background: rgba(255, 255, 255, .2); color: #fff; padding: 4px 12px; font-size: 12.5px; }
+.cbanner .cst b { color: #fff; }
+.cbanner .cst > button:hover { background: rgba(255, 255, 255, .3); }
+.seg { padding: 4px; gap: 4px; border-radius: 16px; }
+.seg button { display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 800; color: var(--t2); }
+.cpage .seg .on { color: var(--cctx); }
+.cpage .seg .on .ic { color: var(--cc); }
+.mnum { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 10px; background: var(--cct, var(--acb)); color: var(--cctx, var(--ac)); font-weight: 900; font-size: 13px; }
+.chv { display: grid; place-items: center; }
+.cpage .sw.on { background: var(--cc); }
+
+/* ---- admin course cards ---- */
+.chd { align-items: center; gap: 10px; }
+
+@media (max-width: 760px) {
+  .hello h1 { font-size: 25px; }
+  .card.note { flex-wrap: wrap; }
+  .card.note > button { width: 100%; }
+  .cb-top h2 { font-size: 20px; }
+  .seg button { flex-direction: column; gap: 2px; font-size: 12px; }
+  #sb .it { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.stat, .card.click, .qa { transition: none; }
+}
+/* fixes after the first look */
+#sb .it { justify-content: flex-start; }
+#sb .crs .crs-t > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.qas { margin-bottom: 14px; }
+.tb .who { display: flex; align-items: center; gap: 12px; }
+.tb tr:nth-child(4n+2) .av { background: linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 60%, #fff)); color: #fff; }
+.tb tr:nth-child(4n+3) .av { background: linear-gradient(135deg, var(--c2), color-mix(in srgb, var(--c2) 60%, #fff)); color: #fff; }
+.tb tr:nth-child(4n+4) .av { background: linear-gradient(135deg, var(--c6), color-mix(in srgb, var(--c6) 60%, #fff)); color: #fff; }
+@media (max-width: 760px) {
+  .seg { overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: 1 0 auto; min-width: 76px; }
+}
+@media (max-width: 760px) {
+  .cg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card.stat { padding: 12px; }
+  .stat .si { width: 34px; height: 34px; margin-bottom: 6px; }
+  .stat .big { font-size: 24px; }
+  .stat .hint { font-size: 12px; }
+}

@@ -94,7 +94,7 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `apps/faculty.html` | Faculty app shell: courses, module uploads, Classroom sync, Insights, settings. |
 | `apps/admin.html` | Admin app shell: overview, users, courses, analytics, audit log. |
 | `css/theme.css` | The one place colors are defined (BISU blue + gold, light and dark). Loaded after each page's own stylesheet by the student, faculty, admin and login pages. |
-| `css/dashboard.css` | Shared look for the faculty and admin dashboards: neutral cards, sidebar style. |
+| `css/dashboard.css` | Shared look for the faculty and admin dashboards, matching the student app: navy sidebar with icons and course badges, greeting, notices with icons, stat tiles, course colours and banners. |
 | `css/landing.css` | Styles for `index.html`. |
 | `css/login.css` | Styles for `login.html`. |
 | `css/student.css` | Styles for the student app (light and dark). |
@@ -114,6 +114,7 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `js/student-network.js` | Connection status: offline / weak banner and toasts, from small test downloads. |
 | `js/student-tour.js` | First-login tour: three short cards, once per device, with Skip. |
 | `js/student-start.js` | Loaded last: first draw, then loads the account, courses and chats. |
+| `js/ui-kit.js` | Shared by the student, faculty and admin apps: line icons (`ic()`), the robot logo, course colours and icons, avatars. Loaded before each app's own scripts. |
 | `js/faculty.js` | Faculty app: courses, modules and uploads, Insights charts, home page. Shows sample data only when opened without the server. |
 | `js/faculty-classroom.js` | Faculty "Classroom" tab: connect Google, link a class, review and publish drafts, sync history. |
 | `js/faculty-settings.js` | Faculty Settings page: photo, profile, appearance, password, log out. |
