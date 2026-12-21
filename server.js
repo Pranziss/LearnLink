@@ -49,16 +49,21 @@ let kb, embedState = "starting", embedJob = Promise.resolve();
 function buildKB() {
   const k = R.loadKB(path.join(__dirname, "modules"));
   kb = k; embedState = "starting";                              // keyword search works at once; embeddings join in when ready
+  embedModules(k);
+}
+function embedModules(k) {
   embedJob = (async () => {
     try {
       const n = await R.embedKB(k, OLLAMA, EMBED_MODEL, path.join(__dirname, ".cache", "embeddings.json"));
       if (kb === k) embedState = "ready";
       console.log(`Embeddings ready (${EMBED_MODEL}, ${n} new of ${k.N} passages). Retrieval: hybrid`);
     } catch (e) {
-      if (kb === k) embedState = "off";
-      console.log(`Embeddings unavailable (${e.message}). Retrieval: keyword (BM25) only. Fix: ollama pull ${EMBED_MODEL}`);
+      if (kb !== k) return;
+      if (embedState !== "off") console.log(`Embeddings unavailable (${e.message}). Retrieval: keyword (BM25) only, trying again every minute. If it stays: ollama pull ${EMBED_MODEL}`);
+      embedState = "off";                                       // keepAiReady() tries again
     }
   })();
+  return embedJob;
 }
 buildKB();
 
@@ -142,6 +147,23 @@ const study = createStudy({
 let modelReady = false;
 const prepareStudy = () => { if (STUDY_PREPARE && modelReady) study.prepareAll().catch(() => {}); };
 
+// Runs at start-up and then every minute, so Ollama may start after the server, and a failed embedding (for example
+// while the GPU was busy when a teacher published) is tried again instead of leaving search keyword-only.
+// Embed the modules first, then load the model: both at once can run out of memory on a 6 GB GPU.
+let aiCheck = false;
+async function keepAiReady() {
+  if (aiCheck || (modelReady && embedState !== "off")) return;
+  aiCheck = true;
+  try {
+    if (!(await status()).modelInstalled) return;
+    if (embedState === "off" && running === 0) await embedModules(kb);
+    if (modelReady) return;
+    await embedJob; await warmUp(); modelReady = true;
+    prepareStudy();                                             // while nobody is asking, make the study tools that are missing
+  } finally { aiCheck = false; }
+}
+setInterval(keepAiReady, 60000);
+
 /* ---------- one question ---------- */
 const cleanHistory = (h) => (Array.isArray(h) ? h : []).slice(-8)
   .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -191,7 +213,7 @@ async function ask(body, hooks = {}, signal) {
   const q = String(body.q || "").trim().slice(0, 500);
   if (!q) throw { code: 400, msg: "empty_question" };
   const scope = typeof body.scope === "string" && body.scope ? body.scope.slice(0, 60) : null;
-  const allowed = hooks.allowed || null;          // courses on the student's class lists (plus courses with no list)
+  const allowed = hooks.allowed || null;          // ids of the courses the student is in (null = all)
   const history = cleanHistory(body.history);
   const t0 = Date.now();
 
@@ -257,7 +279,7 @@ async function status() {
 /* ---------- login check and PHP proxy ---------- */
 // Asks PHP who the session cookie belongs to. The answer is remembered for 2 minutes so a student's questions do not
 // each wait on PHP and the database. Trade-off: a deactivated account, or a class-list change, takes up to 2 minutes to
-// apply to AI answers.
+// apply to AI answers. Joining or leaving a section applies at once (proxyPhp forgets the answers).
 const LOGIN_CACHE_MS = 2 * 60000;
 const seen = new Map();
 // Returns false when not logged in, otherwise { allowed }: the course ids this student may get answers from (null = all).
@@ -286,6 +308,7 @@ function proxyPhp(req, res, url, send) {
   const headers = {};
   ["cookie", "content-type", "content-length", "x-requested-with", "accept"].forEach((h) => { if (req.headers[h]) headers[h] = req.headers[h]; });
   const up = http.request({ hostname: t.hostname, port: t.port || 80, path: t.pathname + t.search, method: req.method, headers }, (r) => {
+    if (name === "sections" && req.method === "POST") seen.clear();         // who may see which course just changed
     const h = { ...r.headers }; delete h.connection; delete h["keep-alive"];
     res.writeHead(r.statusCode, h); r.pipe(res);
   });
@@ -474,10 +497,7 @@ http.createServer(async (req, res) => {
   console.log(`Knowledge base: ${kb.N} passages from ${Object.keys(kb.courses).length} courses`);
   const s = await status();
   console.log(s.ollama ? (s.modelInstalled ? `Model ready: ${MODEL}` : `Ollama is running but model "${MODEL}" is not installed. Run: ollama pull ${MODEL}`) : `Cannot reach Ollama at ${OLLAMA}. Start it with: ollama serve`);
-  // Embed the modules first, then load the model. Both at once can run out of memory on a 6 GB GPU, and then the
-  // embeddings time out and search stays keyword-only until the next restart.
-  // Then, while nobody is asking, make the study tools that are missing.
-  if (s.modelInstalled) { await embedJob; await warmUp(); modelReady = true; prepareStudy(); }
+  keepAiReady();
 });
 
 /* ---------- pages, scripts and styles ---------- */

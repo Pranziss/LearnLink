@@ -44,7 +44,7 @@ function loadCourses(strict) {
   return api("courses").then(function (j) {
     var list = j.courses.map(function (c) {
       return {
-        id: c.id, name: c.name, teacher: c.instructor || "", college: c.college || "",
+        id: c.id, name: c.name, teacher: c.instructor || "", college: c.college || "", section: c.section || "",
         modules: c.modules.map(function (m) { return { id: m.id, num: +m.position, title: m.title } })
       }
     });

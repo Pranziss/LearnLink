@@ -35,11 +35,14 @@ function need(...$roles) {
 function audit($u, $text) {
     q('INSERT INTO audit_log (user_id, actor, action) VALUES (?,?,?)', [$u['id'] ?? null, $u ? ucfirst($u['role']) . ' · ' . $u['name'] : 'System', mb_substr($text, 0, 255)]);
 }
-// Students see a course unless it is linked to a Classroom class list they are not on (same rule as the course list).
-function student_can_see($u, $courseId) {
-    return !q('SELECT 1 FROM classroom_roster WHERE course_id = ? LIMIT 1', [$courseId])->fetch()
-        || q('SELECT 1 FROM classroom_roster WHERE course_id = ? AND email = ?', [$courseId, $u['email']])->fetch();
+// The courses a student may open and get answers from: the ones they joined (a section's code) and the ones whose
+// Classroom class list has their email. Nothing else, so a course with no students yet is open to nobody.
+// This is the only place that decides it: the course list, modules, files and the AI (auth.php?action=me) all use it.
+function student_course_ids($u) {
+    return q('SELECT s.course_id FROM enrollments e JOIN sections s ON s.id = e.section_id WHERE e.user_id = ?
+              UNION SELECT r.course_id FROM classroom_roster r WHERE r.email = ?', [$u['id'], $u['email']])->fetchAll(PDO::FETCH_COLUMN);
 }
+function student_can_see($u, $courseId) { return in_array($courseId, student_course_ids($u), true); }
 // Faculty manage only their own courses. Admin manages all.
 function can_manage($u, $courseId) {
     if ($u['role'] === 'admin') return true;

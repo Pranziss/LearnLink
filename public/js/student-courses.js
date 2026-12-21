@@ -18,7 +18,7 @@ function courseView() {
     '<header class="cbanner">' + ic(courseIconName(S.course), 190, "cbanner-bg") +
     '<span class="cbanner-i">' + ic(courseIconName(S.course), 26) + "</span>" +
     "<h2>" + esc(c.name) + "</h2>" +
-    '<div class="who">' + avatar(c.teacher || "?", "", 26) + "<span>" + [c.teacher || "No instructor assigned yet", c.college].filter(Boolean).map(esc).join(" · ") + "</span></div>" +
+    '<div class="who">' + avatar(c.teacher || "?", "", 26) + "<span>" + [c.teacher || "No instructor assigned yet", c.college, c.section].filter(Boolean).map(esc).join(" · ") + "</span></div>" +
     '<div class="pills"><span>' + count + " module" + (count === 1 ? "" : "s") + "</span>" + (n ? "<span>" + n + " picked</span>" : "") + "</div></header>" +
     (count ? '<div class="sech-row"><h3 class="sech">Modules</h3><span class="sm">Tap to pick, or leave none to use them all</span></div>' :
       '<div class="card"><b>No modules yet</b><p class="sm" style="margin:4px 0 0">Your teacher hasn’t published any modules for this course. Check back later.</p></div>') +

@@ -6,9 +6,8 @@ $b = body();
 
 if ($act === 'me') {
     $u = me();
-    // for server.js: the courses a student may get answers from (null = all). Same rule as the course list.
-    $allowed = $u && $u['role'] === 'student' ? q('SELECT c.id FROM courses c WHERE NOT EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = c.id)
-        OR EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = c.id AND r.email = ?)', [$u['email']])->fetchAll(PDO::FETCH_COLUMN) : null;
+    // for server.js: the courses a student may get answers from (null = all)
+    $allowed = $u && $u['role'] === 'student' ? student_course_ids($u) : null;
     out(['user' => $u, 'allowed' => $allowed]);
 }
 

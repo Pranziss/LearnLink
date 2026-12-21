@@ -11,6 +11,7 @@
        student-courses.js   a course's modules, the module viewer, the course space (Ask / Summary / Quiz / Flashcards)
        student-study.js     Summary / Quiz / Flashcards data from the server (/api/study)
        student-db.js        database calls: account, courses, saved chats, ratings
+       student-join.js      joining a class with the teacher's code
        student-settings.js  Settings page
        student-network.js   offline / weak-connection banner
        student-tour.js      first-login tour
@@ -75,7 +76,7 @@ var S = {
 
 /* ---------- data ---------- */
 // Courses the student can see (from the database, or the samples in ?demo):
-//   { id, name, teacher, college, modules: [{ id, num, title }] }
+//   { id, name, teacher, college, section, modules: [{ id, num, title }] }
 // "num" is the module's own number, so a hidden module doesn't shift the count.
 var COURSES = [];
 // The current chat, in order. A message is one of:

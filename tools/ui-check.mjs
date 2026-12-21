@@ -66,7 +66,7 @@ const STUDY = {
     { question: "What does least privilege mean?", options: ["Users get only the access they need", "Admins share one password", "Everyone can read all data", "Access is never logged"], answer: 0, why: "The module defines least privilege that way." }] },
   cards: { cards: [{ front: "What is the CIA triad?", back: "Confidentiality, integrity and availability." }, { front: "Least privilege", back: "Only the access a user needs." }] }
 };
-let loggedIn = true, demo = false, saveN = 0;
+let loggedIn = true, demo = false, noClass = false, saveN = 0;
 const ndjson = (lines) => ({ _raw: lines.map((l) => JSON.stringify(l)).join("\n") + "\n", _type: "application/x-ndjson" });
 function FAKE(url, body) {
   const u = new URL(url), p = u.pathname, a = u.searchParams.get("action");
@@ -88,7 +88,12 @@ function FAKE(url, body) {
           text: fs.readFileSync(path.join(MODULES, c.id, m.file), "utf8").split("\n").slice(1).join("\n").trim() };
       return { error: "not_found", _status: 404 };
     }
-    return { courses: COURSES.map((c) => ({ id: c.id, name: c.name, instructor: c.instructor, college: c.college, modules: c.modules.map((m) => ({ id: m.id, title: m.title, position: m.position })) })) };
+    return { courses: COURSES.map((c) => ({ id: c.id, name: c.name, instructor: c.instructor, college: c.college, section: "BSIT 3C", modules: c.modules.map((m) => ({ id: m.id, title: m.title, position: m.position })) })).slice(0, noClass ? 0 : 2) };
+  }
+  if (p.startsWith("/api/db/sections")) {
+    if (JSON.parse(body || "{}").code !== "ABC234") return { error: "bad_code", _status: 404 };
+    noClass = false;
+    return { course_id: IA.id, course: IA.name, section: "BSIT 3C" };
   }
   if (p.startsWith("/api/db/chats")) {
     if (a === "list") return { chats: [{ id: 7, title: "What is the CIA triad?" }, { id: 8, title: "Risk responses" }] };
@@ -225,6 +230,14 @@ async function main() {
   await step("change password open", "btn('Change password')", 300);
   await step("wrong password", "d.getElementById('pwCurrent').value='x';d.getElementById('pwNew').value='abcdefg1';d.getElementById('pwConfirm').value='abcdefg1';btn('Save new password')", 700, true);
   await step("offline banner", "W.dispatchEvent(new Event('offline'))", 900, true);
+
+  /* ===== a student in no class yet, joining one ===== */
+  noClass = true;
+  await open(BASE + "/login.html");
+  await snap("no class yet", true);
+  await step("join a class", "btn('Join a class')", 400, true);
+  await step("join: wrong code", "var i=d.getElementById('joinCode');i.value='ZZZ999';i.dispatchEvent(new Event('input'));btn('Join')", 700, true);
+  await step("join: right code", "var i=d.getElementById('joinCode');i.value='ABC234';i.dispatchEvent(new Event('input'));btn('Join')", 900, true);
 
   /* ===== demo mode (?demo: sample data, no server) ===== */
   demo = true;

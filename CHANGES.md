@@ -1,5 +1,30 @@
 # Changes log
 
+## Dec 17, 2026: sections and join codes
+
+**Database change:** new `sections` and `enrollments` tables. Run `php database/setup.php` once (safe to run again),
+restart `npm start`, then press Ctrl + Shift + R once. The first run gives every existing course a "Section 1" with the
+students who could open it until now, so nobody loses a course.
+
+- **Students see only the courses they are in:** joined with a section's code, or on the Classroom class list. Before, a
+  course without a class list (or with an empty one) was open to every student. The rule is in one place now,
+  `student_course_ids()` in `api/_boot.php`: course list, modules, files, AI answers and study tools all use it.
+- **Teachers: new Students tab** (`faculty-sections.js`, `api/sections.php`): add, rename and delete sections, copy or
+  replace the join code, close joining, see and remove students. The home page now counts real students.
+- **Students: Join a class** (`student-join.js`) in the menu, and on the home screen when they have no class yet.
+- Joining or removing applies to AI answers at once (`server.js` forgets its 2-minute login memory).
+- Saved chats are filed under the course by id, not name, so two teachers can each have an "IT 313" (`api/chats.php`).
+- "Download my data" includes the student's classes. The admin Courses page shows each course's sections and students.
+
+## Dec 17, 2026: search recovers by itself, answer test repaired
+
+No database change. Restart `npm start`.
+
+- **Search no longer gets stuck on keywords only** (`server.js`, `keepAiReady`). If embedding the modules failed once
+  (Ollama not started yet, or a failure after a teacher published), search stayed keyword-only until a restart or the next
+  publish. This happened on Dec 9. Now it tries again every minute, and also loads the model when Ollama starts later.
+- **`tools/compare-models.js` works again:** its private copy of the server was missing `study.js`, so it crashed.
+
 ## Dec 2, 2026: real AI settings, plain messages, showcase videos
 
 **Database change:** a new `settings` table. Run `php database/setup.php` once (safe to run again), restart

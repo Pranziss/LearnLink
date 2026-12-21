@@ -171,8 +171,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------- Real student accounts ----------
--- Students listed in each linked Classroom class (read during a sync). A course linked to Classroom is shown
--- only to the students on its list; courses that are not linked stay open to every student.
+-- Students listed in each linked Classroom class (read during a sync). They see that course without a join code.
 CREATE TABLE IF NOT EXISTS classroom_roster (
   course_id  VARCHAR(60) NOT NULL,
   email      VARCHAR(160) NOT NULL,
@@ -201,6 +200,32 @@ CREATE TABLE IF NOT EXISTS password_resets (
   attempts   TINYINT UNSIGNED NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------- Sections and enrollment ----------
+-- A course belongs to one teacher and holds the modules; its sections (3A, 3B, ...) hold the students.
+-- A student sees a course only when enrolled in one of its sections or on its Classroom class list
+-- (student_course_ids() in api/_boot.php). Year level never decides access.
+CREATE TABLE IF NOT EXISTS sections (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  course_id  VARCHAR(60) NOT NULL,
+  name       VARCHAR(40) NOT NULL,
+  join_code  CHAR(6) NOT NULL UNIQUE,
+  open       TINYINT(1) NOT NULL DEFAULT 1,     -- 0 = the code no longer lets new students in
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY course_name (course_id, name),
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enrollments (
+  section_id INT UNSIGNED NOT NULL,
+  user_id    INT UNSIGNED NOT NULL,
+  source     ENUM('code','import') NOT NULL DEFAULT 'code',   -- import = had the course before sections existed
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (section_id, user_id),
+  KEY by_user (user_id),
+  FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Settings the admin changes in the app (AI settings page): ai_level = match level 1-5 (3 = Balanced),

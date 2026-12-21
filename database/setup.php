@@ -13,6 +13,7 @@ if (!preg_match('/^RELOAD_KEY=\S+/m', $envText)) {
     file_put_contents("$ROOT/.env", rtrim($envText) . "\nRELOAD_KEY=" . bin2hex(random_bytes(16)) . "\n");
 }
 require "$ROOT/api/_env.php";
+require "$ROOT/api/_sections.php";
 
 // 1. database + tables
 $name = env('DB_NAME', 'learnlink');
@@ -53,6 +54,21 @@ if (!q('SELECT COUNT(*) FROM courses')->fetchColumn()) {
         }
         echo "Imported $id (" . count($files) . " modules)\n";
     }
+}
+
+// 4. once: courses from before sections existed get a "Section 1" with the students who could open them until now
+//    (the Classroom class list if there was one, otherwise every student), so nobody loses a course.
+if (!q('SELECT 1 FROM settings WHERE k = "sections_imported"')->fetch()) {
+    db()->beginTransaction();
+    foreach (q('SELECT id FROM courses WHERE id NOT IN (SELECT course_id FROM sections)')->fetchAll(PDO::FETCH_COLUMN) as $cid) {
+        q('INSERT INTO sections (course_id, name, join_code) VALUES (?, "Section 1", ?)', [$cid, new_join_code()]);
+        $sid = db()->lastInsertId();
+        $n = q('INSERT INTO enrollments (section_id, user_id, source) SELECT ?, u.id, "import" FROM users u WHERE u.role = "student"
+                AND (NOT EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = ?) OR EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = ? AND r.email = u.email))', [$sid, $cid, $cid])->rowCount();
+        echo "Section 1 of $cid: $n students\n";
+    }
+    q('INSERT INTO settings (k, v) VALUES ("sections_imported", "1")');
+    db()->commit();
 }
 
 if ($made) echo "\nDemo accounts (shown once, change them after the first login):\n" . implode("\n", $made) . "\n";

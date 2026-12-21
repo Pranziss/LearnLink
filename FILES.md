@@ -52,6 +52,8 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 | `_mail.php` | Minimal SMTP client for emailing sign-up and password-reset codes (works with a Gmail App Password). |
 | `auth.php` | Accounts: login (password or Google), two-step student sign-up with codes, forgot / change / admin-reset password, logout, `me`. Admin: list, create, edit, disable users; audit log. |
 | `courses.php` | Courses and their modules: list (filtered by role and class list), create, rename, delete, assign instructor, publish modules. |
+| `sections.php` | Sections of a course: list with students, add, rename, delete, join code, open / close joining, remove a student; students join with a code. |
+| `_sections.php` | Makes join codes (used by `sections.php` and `database/setup.php`). |
 | `materials.php` | Teacher file uploads: saves the original in `storage/uploads/`, stores the extracted text, rebuilds `modules/`. |
 | `chats.php` | Students' chat history: list, save a question and answer, delete, export all my data / delete all (RA 10173). |
 | `feedback.php` | Helpful / not helpful ratings on answers; totals and poorly rated questions for faculty. |
@@ -63,7 +65,7 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 
 | File | Purpose |
 | --- | --- |
-| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sign-up requests, password resets, audit log, settings. |
+| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sections, enrollments, sign-up requests, password resets, audit log, settings. |
 | `setup.php` | Run once (and after updates): `php database/setup.php`. Creates the database and tables, creates `.env` with a `RELOAD_KEY` if missing, adds demo accounts with random passwords, imports `modules/`. Safe to re-run. |
 | `reset_admin.php` | `php database/reset_admin.php`: prints a new admin password (creates an admin if none exists). |
 | `reset_password.php` | `php database/reset_password.php <email>`: prints a new password for any account. |
@@ -110,12 +112,14 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `js/student-courses.js` | A course's modules, the module viewer (with the cited passage highlighted), and the course space: Ask, Summary, Quiz, Flashcards (one function per tab), "Leave this quiz?". |
 | `js/student-study.js` | Summary, Quiz and Flashcards data: asks the server (`/api/study`) for the modules in scope and shows each as it arrives; in `?demo` it uses the sample content. |
 | `js/student-db.js` | Database calls: account, courses, saved chats, ratings. |
+| `js/student-join.js` | "Join a class" dialog and the card for a student in no class yet. |
 | `js/student-settings.js` | Settings: photo, appearance, password, download / delete my data. |
 | `js/student-network.js` | Connection status: offline / weak banner and toasts, from small test downloads. |
 | `js/student-tour.js` | First-login tour: three short cards, once per device, with Skip. |
 | `js/student-start.js` | Loaded last: first draw, then loads the account, courses and chats. |
 | `js/ui-kit.js` | Shared by the student, faculty and admin apps: line icons (`ic()`), the robot logo, course colours and icons, avatars. Loaded before each app's own scripts. |
 | `js/faculty.js` | Faculty app: courses, modules and uploads, Insights charts, home page. Shows sample data only when opened without the server. |
+| `js/faculty-sections.js` | Students tab: sections, join codes and the students in them. |
 | `js/faculty-classroom.js` | Faculty "Classroom" tab: connect Google, link a class, review and publish drafts, sync history. |
 | `js/faculty-settings.js` | Faculty Settings page: photo, profile, appearance, password, log out. |
 | `js/account.js` | Change-password pop-up and its error messages, used by the faculty settings. |

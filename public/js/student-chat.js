@@ -9,7 +9,7 @@ function appView() {
   var viewerOpen = S.viewer || (S.view === "course" && S.openModule !== null);
   return '<div id="app">' + (S.sidebarOpen ? sidebar() : "") +
     "<main>" + topBar() + networkBanner() + body.main + (body.side || "") + "</main>" +
-    (viewerOpen ? moduleViewer() : "") + leaveQuizDialog() + tourCard() + "</div>"
+    (viewerOpen ? moduleViewer() : "") + leaveQuizDialog() + joinDialog() + tourCard() + "</div>"
 }
 
 function topBar() {
@@ -25,7 +25,7 @@ function sidebar() {
     var n = c.modules.length;
     return '<button class="it crs' + (inCourse && S.course === i ? " on" : "") + '" data-t="' + esc(c.name) + '" onclick="openCourse(' + i + ')">' + courseBadge(i, 32) +
       '<span class="crs-t"><span>' + esc(c.name) + "</span><small>" + (n ? n + " module" + (n > 1 ? "s" : "") : "No modules yet") + "</small></span></button>"
-  }).join("") : '<p class="sm" style="margin:4px 12px 8px">No courses yet. Courses appear here once your teacher sets them up.</p>';
+  }).join("") : '<p class="sm" style="margin:4px 12px 8px">You’re not in any class yet.</p>';
   var recent = !S.searchOpen && SAVED_CHATS.length ? '<div class="lbl">Recent</div>' + SAVED_CHATS.slice(0, 4).map(function (h) {
     return '<button class="it rc" onclick="openChat(' + (+h.id) + ')">' + ic("chat", 15) + "<span>" + esc(h.title) + "</span></button>"
   }).join("") : "";
@@ -36,7 +36,8 @@ function sidebar() {
     '<button class="it' + (S.searchOpen ? " on" : "") + '" data-t="Search chats" onclick="S.searchOpen=!S.searchOpen;render()">' + ic("search", 18) + "Search chats</button>" +
     (S.searchOpen ? '<input placeholder="Search your chats" value="' + esc(S.searchText) + '" style="width:100%;margin:2px 0 6px" oninput="S.searchText=this.value;$(\'rec\').innerHTML=savedChatList()">' +
       '<div id="rec">' + savedChatList() + "</div>" : "") +
-    '<div class="lbl">My courses</div>' + courses + recent +
+    '<div class="lbl">My courses</div>' + courses +
+    (LIVE ? '<button class="it" data-t="Join a class" onclick="openJoin()">' + ic("plus", 18) + "Join a class</button>" : "") + recent +
     '<div class="sb-foot"><div class="me">' + avatar(displayName(), ME.photo, 36) + '<span class="crs-t"><span>' + esc(displayName()) + "</span><small>" + me + "</small></span></div>" +
     '<button class="it' + (S.view === "settings" ? " on" : "") + '" data-t="Settings" onclick="openSettings()">' + ic("gear", 18) + "Settings</button></div></aside>"
 }
@@ -134,6 +135,7 @@ function homeView() {
     '<div class="hero-sug">' + suggestions().map(function (t) {
       return '<button class="sug" onclick="$(\'askInput\').value=this.textContent;$(\'askInput\').focus()">' + esc(t) + "</button>"
     }).join("") + "</div></section>" +
+    (LIVE && !courses ? noClassCard() : "") +
     (recent ? '<h3 class="sech">Pick up where you left off</h3><div class="tiles">' + recent + "</div>" : "") +
     (courses ? '<h3 class="sech">Your courses</h3><div class="ccards">' + courses + "</div>" : "") +
     "</div></div>"

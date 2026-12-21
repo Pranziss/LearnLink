@@ -46,7 +46,7 @@ const OLLAMA = (env.OLLAMA_HOST || "http://127.0.0.1:11434").replace(/\/$/, "");
 // A private copy of the server: its own logs/ folder, the same modules and embeddings cache.
 function makeCopy() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "learnlink-compare-"));
-  for (const f of ["server.js", "retrieval.js", "prompts.js", ".env"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(d, f));
+  for (const f of ["server.js", "retrieval.js", "prompts.js", "study.js", ".env"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(d, f));
   fs.cpSync(path.join(ROOT, "modules"), path.join(d, "modules"), { recursive: true });
   if (fs.existsSync(path.join(ROOT, ".cache"))) fs.cpSync(path.join(ROOT, ".cache"), path.join(d, ".cache"), { recursive: true });
   fs.mkdirSync(path.join(d, "public"), { recursive: true });

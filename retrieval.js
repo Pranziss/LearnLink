@@ -125,7 +125,7 @@ const GATES = { bm25: [0.10, 0.15, 0.20, 0.28, 0.36], dense: [0.50, 0.55, 0.60, 
 
 async function search(kb, question, o) {
   const { scope, allowed, topK = 3, level = 3, embed } = o || {};
-  // allowed (array of course ids) hides courses linked to a Classroom class the student is not on
+  // allowed (array of course ids): only the courses the student is in
   const ok = allowed ? new Set(allowed) : null;
   const pool = kb.chunks.filter((c) => (!scope || c.course === scope || c.courseId === scope) && (!ok || ok.has(c.courseId)));
   const qt = [...new Set(tokenize(question))];

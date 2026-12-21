@@ -20,10 +20,11 @@ if ($act === 'export') {
         foreach ($c['messages'] as &$m) { $m['sources'] = $m['sources'] ? json_decode($m['sources'], true) : []; if ($m['rating'] === null) unset($m['rating'], $m['reason'], $m['comment']); }
         unset($c['id']);
     }
+    $classes = q('SELECT c.name AS course, s.name AS section, e.created_at AS joined_at FROM enrollments e JOIN sections s ON s.id = e.section_id JOIN courses c ON c.id = s.course_id WHERE e.user_id = ? ORDER BY c.name', [$u['id']])->fetchAll();
     audit($u, 'Downloaded their own data');
     header('Content-Disposition: attachment; filename="learnlink-my-data-' . date('Y-m-d') . '.json"');
-    echo json_encode(['exported_at' => date('c'), 'about' => 'Everything LearnLink stores about your account: your profile, your chats, and the ratings you gave.',
-        'account' => $acct, 'chats' => $chats], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    echo json_encode(['exported_at' => date('c'), 'about' => 'Everything LearnLink stores about your account: your profile, your classes, your chats, and the ratings you gave.',
+        'account' => $acct, 'classes' => $classes, 'chats' => $chats], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 if ($act === 'delete_all') {
@@ -49,7 +50,8 @@ if ($act === 'save') {
     $mode = in_array($meta['mode'] ?? '', ['grounded', 'general', 'chat', 'none']) ? $meta['mode'] : null;
     $src = [];                                    // keep only what the answer panel needs
     foreach (array_slice((array)($meta['sources'] ?? []), 0, 5) as $s) $src[] = ['n' => (int)($s['n'] ?? 0), 'title' => mb_substr((string)($s['title'] ?? ''), 0, 160), 'course' => mb_substr((string)($s['course'] ?? ''), 0, 120), 'text' => mb_substr((string)($s['text'] ?? ''), 0, 1000), 'bm25' => (float)($s['bm25'] ?? 0), 'dense' => (float)($s['dense'] ?? 0)];
-    $cid = $src ? q('SELECT id FROM courses WHERE name = ?', [$src[0]['course']])->fetchColumn() ?: null : null;
+    // by id: two teachers can each have a course with the same name
+    $cid = $src ? q('SELECT id FROM courses WHERE id = ?', [(string)($meta['sources'][0]['courseId'] ?? '')])->fetchColumn() ?: null : null;
 
     db()->beginTransaction();
     if (!empty($b['chat_id'])) { $chat = own_chat($b['chat_id'], $u['id']); $chatId = $chat['id']; q('UPDATE chats SET updated_at = NOW() WHERE id = ?', [$chatId]); }

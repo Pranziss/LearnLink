@@ -483,7 +483,7 @@ function dayM(i) {
       Math.abs(df) + "% vs the day before (" + p.t + ")</div>";
   }
   if (CH.sc < 0) {
-    per = '<div class="mh">By section</div>' + bars(CS.map(function (c, ci) {
+    per = '<div class="mh">By course</div>' + bars(CS.map(function (c, ci) {
       return [lbl(c), cser(c, S.rng)[i].t, "openC(" + ci + ",'ins')"];
     }), x.t);
   }
@@ -546,13 +546,16 @@ function banner(kind, icon, title, sub, button) {
   return '<div class="card note ' + kind + '"><span class="note-i">' + ic(icon, 20) + '</span><span class="note-t"><b>' + title + '</b><span>' + sub + '</span></span>' + button + '</div>';
 }
 
+// Students in all courses. Live: from the server, which counts a student in two courses once.
+var STU = null;
+function allStu() {
+  return STU !== null ? STU : sum(CS, function (c) { return c.st; });
+}
+
 function home() {
   var user = S.currentUser;
   var w = aser(7), td = w[6], yd = w[5], dq = yd.t ? Math.round((td.t - yd.t) / yd.t * 100) : 0;
-  // with real data every course reports the same total (no enrollment yet), so don't add them up
-  var stu = CS.length && CS[0].id ? Math.max.apply(null, CS.map(function (c) { return c.st; })) : sum(CS, function (c) {
-    return c.st;
-  });
+  var stu = allStu();
   var lv = sum(CS, live), tm = sum(CS, function (c) {
     return c.mods.length;
   });
@@ -569,27 +572,27 @@ function home() {
       v + "</div>" + sub + '<div class="hint">View details ' + ic("right", 14) + '</div></button>';
   };
 
-  return '<div class="sc">' + hello(greet() + ', ' + E(user.name), "Here is how your course sections are doing.") +
+  return '<div class="sc">' + hello(greet() + ', ' + E(user.name), "Here is how your courses are doing.") +
     '<!--banners-->' +
     (pend() ? banner("w", "inbox", pend() + ' join request' + (pend() > 1 ? "s" : "") + ' waiting', "Students are asking to join your courses.",
       '<button class="p" onclick="openC(' + firstReq + ',\'enr\')">Review</button>') : "") +
     (bad ? banner("e", "alert", bad + ' file' + (bad > 1 ? "s" : "") + ' failed to process', "Students can’t get answers from them until they are fixed.",
       '<button class="p" onclick="openC(' + firstBad + ',\'mat\',\'issue\')">Fix now</button>') : "") +
     '<div class="cg" style="margin-bottom:12px">' + stat("stuM", "Students", stu, '<div class="sm">' + CS.length +
-    (CS.length === 1 ? " section" : " sections") + "</div>", "people") +
+    (CS.length === 1 ? " course" : " courses") + "</div>", "people") +
     // join requests are sample data only (?demo)
     (window.LL_DEMO ? stat("reqM", "Join requests", pend(), pend() ? '<div class="dl" style="color:var(--wt)">Waiting for you</div>' : '<div class="dl">All caught up</div>', "inbox") : "") +
     stat("modM", "Modules live", lv + "/" + tm, '<div class="sm">' + (tm - lv) + " hidden</div>", "book") + stat("qM",
     "Questions this week", sum(w, function (x) {
     return x.t;
   }), '<div class="' + (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>", "chat") +
-    "</div>" + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px"><h3 class="sech">My sections</h3>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="hq" aria-label="Search sections" placeholder="Search sections" value="' +
-    EA(S.hq) + '" oninput="S.hq=this.value;refH()" style="min-width:160px">' + '<select aria-label="Sort sections" onchange="S.hs=this.value;refH()">' +
-    [["name", "Sort: Name"], ["stu", "Sort: Most students"], ["req", "Sort: Most requests"]].map(function (o) {
+    "</div>" + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px"><h3 class="sech">My courses</h3>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="hq" aria-label="Search courses" placeholder="Search courses" value="' +
+    EA(S.hq) + '" oninput="S.hq=this.value;refH()" style="min-width:160px">' + '<select aria-label="Sort courses" onchange="S.hs=this.value;refH()">' +
+    [["name", "Sort: Name"], ["stu", "Sort: Most students"]].concat(window.LL_DEMO ? [["req", "Sort: Most requests"]] : []).map(function (o) {
     return '<option value="' + o[0] + '"' + (S.hs === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
   }).join("") + "</select></div></div>" + '<div id="hl">' + hlist() + "</div>" + '<div style="margin-top:12px">' +
-    chartCard(aser(S.rng), -1, "Questions per day · all sections") + "</div>" + '<div class="two">' + attnCard() +
+    chartCard(aser(S.rng), -1, "Questions per day · all courses") + "</div>" + '<div class="two">' + attnCard() +
     topCard() + "</div>" + '</div>';
 }
 
@@ -604,7 +607,7 @@ function hlist() {
     return S.hs === "stu" ? y.c.st - x.c.st : S.hs === "req" ? y.c.req.length - x.c.req.length : (x.c.n +
       x.c.s).localeCompare(y.c.n + y.c.s);
   });
-  if (!a.length) return '<div class="card" style="text-align:center;padding:24px"><b>No sections match</b><p class="sm">Try a different search.</p><button onclick="S.hq=\'\';render()">Clear search</button></div>';
+  if (!a.length) return '<div class="card" style="text-align:center;padding:24px"><b>No courses match</b><p class="sm">Try a different search.</p><button onclick="S.hq=\'\';render()">Clear search</button></div>';
 
   return '<div class="cg">' + a.map(function (x) {
     var c = x.c, i = x.i, lv = live(c), bad = issues(c);
@@ -685,17 +688,15 @@ function topTopics() {
 
 function topCard() {
   var t = topTopics();
-  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Most asked this week</b><span class="sm">All sections</span></div><div style="margin-top:6px">' +
+  return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Most asked this week</b><span class="sm">All courses</span></div><div style="margin-top:6px">' +
     (t.length ? barsD(t, t[0][1]) : '<p class="sm">No topics yet.</p>') + "</div></div>";
 }
 
 /* ---- Home detail pop-ups ---- */
 function stuM() {
-  var T = sum(CS, function (c) {
-    return c.st;
-  });
-  openM(mhead("Students", '<div class="sm">Across your ' + CS.length + " sections</div>") + '<div class="big2">' +
-    T + '</div><div class="mh">By section</div>' + bars(CS.map(function (c, i) {
+  var T = allStu();
+  openM(mhead("Students", '<div class="sm">Across your ' + CS.length + (CS.length === 1 ? " course" : " courses") + "</div>") + '<div class="big2">' +
+    T + '</div><div class="mh">By course</div>' + bars(CS.map(function (c, i) {
     return [lbl(c), c.st, "openC(" + i + ",'enr')"];
   }), T) + mfoot(), true);
 }
@@ -729,7 +730,7 @@ function modM() {
     });
   });
   openM(mhead("Modules live", '<div class="sm">Modules students can get answers from</div>') + '<div class="big2">' +
-    sum(CS, live) + " of " + tm + '</div><div class="mh">By section</div>' + bars(CS.map(function (c, i) {
+    sum(CS, live) + " of " + tm + '</div><div class="mh">By course</div>' + bars(CS.map(function (c, i) {
     return [lbl(c) + '<div class="sm">' + live(c) + " of " + c.mods.length + " live</div>", live(c), "openC(" +
       i + ",'mat')"];
   }), Math.max.apply(null, CS.map(function (c) {
@@ -745,7 +746,7 @@ function qM() {
   openM(mhead("Questions this week", '<div class="sm">Last 7 days · today ' + td.t + "</div>") + '<div class="big2">' +
     sum(w, function (x) {
     return x.t;
-  }) + '</div><div class="mh">By section</div>' + bars(CS.map(function (c, i) {
+  }) + '</div><div class="mh">By course</div>' + bars(CS.map(function (c, i) {
     return [lbl(c) + '<div class="sm">' + c.mp + "% from modules</div>", qWeek(c), "openC(" + i + ",'ins')"];
   }), Math.max.apply(null, CS.map(qWeek))) + '<div class="mh">Most asked topics</div>' + (t.length ? barsD(t,
     t[0][1]) : '<p class="sm">No topics yet.</p>') + '<p class="sm" style="margin:12px 0 0">Totals only. You can’t see who asked what.</p>' +
@@ -768,8 +769,8 @@ function tabs() {
   return [
     ["mat", "Materials" + (bad ? " (" + bad + " failed)" : ""), "book"],
     g ? ["gc", "Classroom" + (g.linked && g.drafts.length ? " (" + g.drafts.length + ")" : ""), "cap"] : null,
-    // Join codes and requests exist only in the sample data (?demo); real class lists come from Google Classroom.
-    window.LL_DEMO ? ["enr", "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : ""), "people"] : null,
+    // Live: sections and join codes (faculty-sections.js). ?demo: the sample join requests below.
+    ["enr", window.LL_DEMO ? "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : "") : "Students", "people"],
     ["ins", "Insights", "chart"],
     ["tst", "Test chat", "chat"]
   ].filter(Boolean).map(function (t) {
@@ -1170,8 +1171,8 @@ function enr() {
     '</b><div class="sm">' + (c.req.length ? "Try a different search." : "No pending requests.") + '</div></div>');
 }
 
-function cpy() {
-  var t = C().code;
+function cpy() { copyText(C().code); }
+function copyText(t) {
   var ok = function () {
     toast("Code copied");
   };
@@ -1455,7 +1456,7 @@ render = function () {
 /* ==========================================================================
        Real data: courses, modules and uploaded files come from the database (PHP API).
        If the server is not reachable (page opened on its own), the sample data above stays.
-       Still sample data (demo only): enrollment/join requests. The Test chat uses the real AI (see the end of this file).
+       Still sample data (demo only): join requests (live sections are in faculty-sections.js). The Test chat uses the real AI (see the end of this file).
        ========================================================================== */
 var API = "/api/db/";
 
@@ -1515,6 +1516,7 @@ function toCS(c) {
 function refresh(done) {
   return api("courses").then(function (j) {
     var keep = CS.length ? C().id : null;
+    STU = j.students;
     CS = j.courses.map(toCS);
     var i = CS.findIndex(function (c) {
       return c.id === keep;

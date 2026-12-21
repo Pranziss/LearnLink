@@ -15,24 +15,24 @@ function module_course($id) {                 // course id that owns this module
 if ($act === 'list') {
     $sql = 'SELECT c.id, c.name, c.college, c.faculty_id, f.name AS instructor FROM courses c LEFT JOIN users f ON f.id = c.faculty_id';
     if ($u['role'] === 'faculty') $courses = q($sql . ' WHERE c.faculty_id = ? ORDER BY c.name', [$u['id']])->fetchAll();
-    // students: a course linked to Classroom is shown only to students on its class list; other courses are open to all
-    elseif ($u['role'] === 'student') $courses = q($sql . ' WHERE NOT EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = c.id)
-        OR EXISTS (SELECT 1 FROM classroom_roster r WHERE r.course_id = c.id AND r.email = ?) ORDER BY c.name', [$u['email']])->fetchAll();
     else $courses = q($sql . ' ORDER BY c.name')->fetchAll();
-    $students = (int)q('SELECT COUNT(*) FROM users WHERE role = "student" AND status = "active"')->fetchColumn();
+    if ($u['role'] === 'student') { $mine = student_course_ids($u); $courses = array_values(array_filter($courses, fn($c) => in_array($c['id'], $mine, true))); }
+    $all = [];                                    // emails of every student in these courses, to count each student once
     foreach ($courses as &$c) {
         $staff = $u['role'] !== 'student';
-        // with a class list: the students on it; without one, every student can open the course
-        $onList = $staff ? (int)q('SELECT COUNT(*) FROM classroom_roster WHERE course_id = ?', [$c['id']])->fetchColumn() : 0;
-        $c['students'] = $staff ? ($onList ?: $students) : null;
-        $c['class_list'] = $staff ? $onList > 0 : null;
+        if ($staff) {                             // students who joined a section or are on the Classroom class list
+            $in = q('SELECT x.email FROM enrollments e JOIN sections s ON s.id = e.section_id JOIN users x ON x.id = e.user_id WHERE s.course_id = ?
+                     UNION SELECT r.email FROM classroom_roster r WHERE r.course_id = ?', [$c['id'], $c['id']])->fetchAll(PDO::FETCH_COLUMN);
+            $c['students'] = count($in); $all += array_flip($in);
+            $c['sections'] = (int)q('SELECT COUNT(*) FROM sections WHERE course_id = ?', [$c['id']])->fetchColumn();
+        } else $c['section'] = q('SELECT s.name FROM enrollments e JOIN sections s ON s.id = e.section_id WHERE e.user_id = ? AND s.course_id = ?', [$u['id'], $c['id']])->fetchColumn() ?: null;
         $c['modules'] = q('SELECT id, position, title, published FROM modules WHERE course_id = ?' . ($staff ? '' : ' AND published = 1') . ' ORDER BY position', [$c['id']])->fetchAll();
         foreach ($c['modules'] as &$m) {
             $m['published'] = (bool)$m['published'];
             $m['files'] = $staff ? q('SELECT id, original_name AS name, size_bytes AS size, status, error, (stored_name IS NOT NULL) AS has_original, EXISTS(SELECT 1 FROM classroom_items ci WHERE ci.material_id = materials.id) AS from_classroom, created_at FROM materials WHERE module_id = ? ORDER BY id', [$m['id']])->fetchAll() : [];
         }
     }
-    out(['courses' => $courses]);
+    out(['courses' => $courses, 'students' => $u['role'] === 'student' ? null : count($all)]);
 }
 
 // One module's text, as the AI reads it, plus its files. Students: published modules of courses they can see.

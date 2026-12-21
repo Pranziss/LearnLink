@@ -3,7 +3,8 @@
        When the server answers, users, courses, statistics and the audit log come from MySQL through
        the PHP API, and every change is saved there. The sample data in admin.js is only shown in demo mode (?demo).
        AI settings are saved through api/settings.php and used by the server for every student's answer.
-       Not in the database yet (hidden on the live page): course terms, sections and archiving.
+       Not in the database yet (hidden on the live page): course terms and archiving. Sections are made by teachers
+       (faculty-sections.js); here only their number is shown.
        ========================================================================== */
 S.live = false;
 var OV = null, ACR7 = [], ACR30 = [];
@@ -77,7 +78,7 @@ function loadAll() {
       FC[k] = cnt("Faculty", function (u) { return u.col === k; });
     });
     CRS = courses.map(function (c, i) {
-      return { id: i + 1, dbid: c.id, n: c.name, c: initials(c.name), col: c.college, term: "Current term", st: "active", mod: c.modules.length,
+      return { id: i + 1, dbid: c.id, n: c.name, c: initials(c.name), col: c.college, term: "Current term", st: "active", mod: c.modules.length, nsec: c.sections || 0,
         s: [{ sec: "Instructor", fac: c.instructor || "", stu: c.students || 0 }] };
     });
     var rates = function (per) {
@@ -202,7 +203,7 @@ ccard = function (c) {
   var h = _ccard(c);
   if (!S.live) return h;
   return h.replace(/<button [^>]*onclick="arch\(\d+\)">[^<]*<\/button>/, "")
-    .replace(/<span><b>1<\/b> section<\/span><span><b>\d+<\/b> students<\/span>/, "")
+    .replace(/<span><b>1<\/b> section<\/span>/, "<span><b>" + c.nsec + "</b> section" + (c.nsec === 1 ? "" : "s") + "</span>")
     .replace(/<span class="sm" style="width:96px">(\d+ students|No students yet)<\/span>/g, "")
     .replace(/<button class="g dng" aria-label="Remove section[^>]*>✕<\/button>/g, "")
     .replace(/<div class="row"><input id="ns\d+"[\s\S]*<p class="er" id="ne\d+"><\/p>/, "");
@@ -216,7 +217,7 @@ cstats = function () {
   return h.replace(/<div class="sm">Sections<\/div><div class="big">\d+<\/div><div class="sm">across all courses<\/div>/,
       '<div class="sm">Instructors assigned</div><div class="big">' + withFac + '</div><div class="sm">of ' + CRS.length + ' courses</div>')
     .replace(/<div class="sm">Students enrolled<\/div><div class="big">[\d,]+<\/div><div class="sm">in listed sections<\/div>/,
-      '<div class="sm">Students</div><div class="big">' + ADM.stu.toLocaleString() + '</div><div class="sm">every course is open to all students</div>')
+      '<div class="sm">Students</div><div class="big">' + ADM.stu.toLocaleString() + '</div><div class="sm">see only the courses they joined</div>')
     .replace("Every section has an instructor", "Every course has an instructor").replace("No instructor assigned. Click to filter", "No instructor yet. Click to filter");
 };
 var _cform = cform;
@@ -265,7 +266,7 @@ home = function () {
   return h.replace(/<div class="sm">\d+ sections?<\/div>/, '<div class="sm">' + withFac + ' with an instructor</div>');
 };
 
-// no archiving or sections in the database yet: no "Archived" filter, no "Most sections" sort
+// no archiving yet, and sections belong to the teachers: no "Archived" filter, no "Most sections" sort
 var _crs = crs;
 crs = function () {
   var h = _crs();

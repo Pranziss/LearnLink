@@ -190,9 +190,15 @@ themselves up in two steps:
 After that, students log in with **email and password** over the campus Wi-Fi, internet or not. *Continue with
 Google* on the login page also works for any existing account when there's internet.
 
-**Class lists.** When a course is linked to Classroom, each sync also reads the class list. That course (and its
-modules, in chat answers too) is then shown only to students on the list. Courses not linked to Classroom stay open to
-every student. Set `SIGNUP_ROSTER_ONLY=true` to allow sign-up only for emails on some class list.
+**Who sees which course.** Students see (and get answers from) only the courses they are in. Year level and program
+never decide it, so irregular students and mixed GE classes work. There are two ways in:
+
+- **Join code.** In a course's **Students** tab the teacher adds a section (like BSIT 3A) and shares its 6-character
+  code. The student taps *Join a class* and types it. The teacher can close joining, make a new code, or remove a student.
+- **Classroom class list.** When a course is linked to Classroom, each sync also reads the class list, and the students on
+  it see the course without a code.
+
+A course with no students in it is visible to no student. Set `SIGNUP_ROSTER_ONLY=true` to allow sign-up only for emails on some class list.
 
 **Forgot a password?** Students and faculty use "Forgot password?" on the login page or change it in Settings. The
 admin can reset any account: `php database/reset_password.php <email>`, or `php database/reset_admin.php` for the

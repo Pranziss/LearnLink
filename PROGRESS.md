@@ -3,10 +3,10 @@
 What is done, what is next, and what is still open. Updated at the end of each work session.
 For the details of each change (files, setup steps), see `CHANGES.md`. For every file, see `FILES.md`.
 
-Last updated: **Dec 2, 2026**
+Last updated: **Dec 17, 2026**
 
-**Where we stopped (Dec 2):** checklist B below is done. Next session: plan **Sections + enrollment** together
-(A, the biggest piece; it changes the database). The paper is at Chapter 1, so no user tests yet.
+**Where we stopped (Dec 17):** sections and join codes work. Next: link each **section** to its own Classroom class, then
+the admin course details (subject code, program, year, semester). The paper is at Chapter 1, so no user tests yet.
 
 ## Road to a finished system (checklist made Dec 2)
 
@@ -15,11 +15,14 @@ nothing faked or missing. The demo already works; this list is what real use nee
 (The paper is at Chapter 1, so testing comes at the end, after the build.)
 
 ### A. Features to build
-- [ ] **Sections.** A subject has sections (BSIT 3A, 3B…), each with its own teacher and class list. Now a course has
-  one instructor (`courses` table). Biggest piece: database, faculty, admin and student apps.
-- [ ] **Enrollment without Classroom.** A course not linked to Classroom is open to *every* student. Needs join codes
-  (or admin-made class lists) so students only see their own classes. The join screens exist in `faculty.js` but are
-  hidden (no server side yet).
+- [x] **Sections** (done Dec 17). Decided: a course = one teacher's modules; its sections (3A, 3B…) share them. Another
+  teacher of the same subject gets their own course.
+- [x] **Enrollment with join codes** (done Dec 17). Students see only the courses they are in; year level never decides it.
+- [ ] **Move a student between sections:** admin any, teachers within their own sections, each move in the audit log. Now a
+  teacher removes the student, who joins again with the other code.
+- [ ] **Classroom per section:** now one Classroom class per course. Link each section to its own class and fill its list.
+- [ ] **Admin course details:** subject code, program, year, semester. Two courses can't have the same name yet
+  (the course id is made from the name), which two teachers of one subject will need.
 - [ ] **Teacher review of quizzes / summaries / flashcards.** See and remove AI-made questions that are off (see
   "Known limits" below).
 - [ ] **Scanned PDFs (OCR),** running locally. Now scans are marked failed and can't be used.
@@ -40,8 +43,11 @@ nothing faked or missing. The demo already works; this list is what real use nee
   (was "add a Google client ID to the .env file"; now "Ask the LearnLink admin to turn it on").
 
 ### C. Setup on the real campus server
-- [ ] **Google Classroom:** Google Cloud project + keys in `.env` (school account needed). Built, never connected here.
-- [ ] **Email (SMTP)** in `.env`, so sign-up and reset codes are emailed (they also show for the teacher/admin).
+- [x] **Google Classroom connected** (Dec 9): keys in `.env`, one test class linked to `javatest`, one file published.
+- [ ] **Classroom class list:** the test class has 0 students, so the class list is untested with real students.
+- [ ] **Email (SMTP):** filled in in `.env`; still to check that sign-up and reset codes really arrive by email
+  (they also show for the teacher/admin).
+- [ ] **MySQL root has no password:** set one on the campus server (and `DB_PASS` in `.env`).
 - [ ] **Run on the campus server,** not a laptop: start on boot (Laragon, Ollama, `npm start`), a fixed address
   students can open, GPU checked.
 - [ ] **Nightly backups** of MySQL and `modules/` + `storage/uploads/`, and a written restore step.
@@ -57,7 +63,8 @@ nothing faked or missing. The demo already works; this list is what real use nee
 
 ### E. Real data
 - [ ] Real modules from the teachers for every course used (IT 313: modules 1-4 are placeholder text, module 5 is
-  the wrong file, a student's IT 323 activity).
+  the wrong file, a student's IT 323 activity). Checked Dec 17: 24 of the 26 modules are only 350-950 characters.
+- [ ] Assign teachers: GE PPC, Information Assurance, Prof Elec 2 and Research Methods have none.
 - [ ] Real teacher and student accounts (via Classroom class lists or the admin).
 
 ### F. Then test (Chapter 4-5 material)
@@ -115,6 +122,14 @@ The old "later" list (sections, semesters, AI settings on the server, first-logi
 speed meter) moved into "Road to a finished system" above: all of it is needed for a finished system.
 
 ## Done
+
+### Dec 17, 2026
+- **Sections and join codes** (see `CHANGES.md`). Checked on a separate copy: 33 of 33 access checks, `/ui-check` 0 failed and
+  0 errors, teacher and admin pages clicked through. Database backup from before: `C:/laragon/backups/`.
+- **Status check:** 17 / 17 test answers (1.9 s average), `/ui-check` 0 failed and 0 errors. Not tested: login, uploads,
+  faculty and admin pages, email.
+- **Search no longer gets stuck on keywords only:** the server retries every minute, and Ollama may start after it.
+- **`tools/compare-models.js` works again** (it didn't copy `study.js`).
 
 ### Dec 2, 2026
 - **`DEMO-GUIDE.md`** for the mentor meeting: what to start, which account for each side, what to click and say,
@@ -218,6 +233,4 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 
 ## Not committed yet
 
-As of Dec 2: the AI settings work (`server.js`, `api/settings.php`, `database/schema.sql`, `admin-live.js`), the
-message fixes (`login.js`, `student-signup.js`, `faculty-classroom.js`), the showcase tools (`tools/showcase-*`),
-`DEMO-GUIDE.md` and the docs. (`.env` is never committed; the two PDFs in the project folder are not part of the app.)
+As of Dec 17: everything from that day (search recovery, answer test, sections and join codes).

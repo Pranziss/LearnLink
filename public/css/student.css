@@ -1580,3 +1580,42 @@ body {
 }
 /* the wrappers' children animate on their own (above), so the wrapper itself doesn't */
 .enter .sc > .home, .enter .sc > .crs-page, .enter .sc > .space { animation: none; }
+
+/* ---------- "Join a class" dialog (student-join.js) ---------- */
+.join-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 26, 69, .5);
+  display: grid;
+  place-items: center;
+  z-index: 30
+}
+
+.card.join {
+  max-width: 360px;
+  width: calc(100% - 40px);
+  padding: 22px;
+  animation: pop .3s
+}
+
+.join h3 {
+  margin: 0 0 6px;
+  font-size: 18px
+}
+
+.join input {
+  width: 100%;
+  margin-top: 12px;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 4px
+}
+
+.join-b {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px
+}
