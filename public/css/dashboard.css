@@ -33,7 +33,7 @@
    ========================================================================== */
 [style*="--cc"] {
   --cct: color-mix(in srgb, var(--cc) 14%, var(--s2));
-  --cctx: color-mix(in srgb, var(--cc) 72%, var(--tx));
+  --cctx: color-mix(in srgb, var(--cc) var(--cc-mix), var(--tx));
 }
 .ic { flex-shrink: 0; display: block; }
 .cbadge { display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 30%; background: var(--cc); color: #fff; box-shadow: 0 6px 14px -8px var(--cc); }
@@ -60,10 +60,13 @@
 .dd div[style*="cursor:default"] { display: block; }
 
 /* ---- greeting, notices, stat tiles ---- */
-.hello { margin: 6px 0 18px; }
-.hello > span { font-size: 14px; font-weight: 700; color: var(--t2); }
+.hello {
+  margin: 6px 0 16px; padding: 22px 150px 22px 24px; border-radius: 24px; color: #fff;
+  background: url("../img/robot.svg") right 34px top 20px / 92px no-repeat, radial-gradient(circle at calc(100% - 80px) 66px, rgba(255, 255, 255, .09) 0 104px, transparent 105px), linear-gradient(135deg, var(--hero1), var(--hero2));
+}
+.hello > span { font-size: 14px; font-weight: 700; color: #C9D3F5; }
 .hello h1 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2; }
-.hello p { margin: 4px 0 0; color: var(--t2); }
+.hello p { margin: 4px 0 0; color: #C9D3F5; }
 .sech { margin: 24px 0 12px; font-size: 18px; font-weight: 900; }
 .card.note { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border-width: 1.5px; }
 .note-i { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 13px; }
@@ -91,7 +94,6 @@
 .card { border-radius: 18px; }
 .card.click, .card.sec { transition: transform .18s ease, box-shadow .18s ease; }
 .card.click:hover { transform: translateY(-3px); box-shadow: var(--shadow2); }
-.card.sec { border-top: 4px solid var(--cc); }
 .sec-h { display: flex; align-items: center; gap: 12px; }
 .sec-h b { font-size: 16px; font-weight: 900; }
 .sec .bar i { background: var(--cc); }
@@ -130,7 +132,8 @@
 .chd { align-items: center; gap: 10px; }
 
 @media (max-width: 760px) {
-  .hello h1 { font-size: 25px; }
+  .hello { padding: 18px 96px 18px 18px; border-radius: 22px; background-size: 64px, auto, auto; background-position: right 18px top 20px, 0 0, 0 0; }
+  .hello h1 { font-size: 22px; }
   .card.note { flex-wrap: wrap; }
   .card.note > button { width: 100%; }
   .cb-top h2 { font-size: 20px; }

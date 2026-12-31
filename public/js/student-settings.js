@@ -2,6 +2,9 @@
    LearnLink student app: Settings (profile, photo, appearance, password, my data)
    ===================================================================================================================== */
 
+// A settings card's title with its icon.
+function setHead(icon, title) { return '<div class="set-h"><span>' + ic(icon, 18) + "</span><b>" + title + "</b></div>" }
+
 function settingsView() {
   // ?demo has no account: the sample student is shown instead
   var rows = [
@@ -12,16 +15,16 @@ function settingsView() {
     ["Year level", ME.year || "3rd year"],
     ["Section", ME.section || "C"]
   ];
-  var about = '<div class="card"><b>About you</b>' + rows.map(function (r, i) {
+  var about = '<div class="card">' + setHead("user", "About you") + rows.map(function (r, i) {
     return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;' + (i ? "border-top:1px solid var(--bd)" : "") + '">' +
       '<span class="sm">' + r[0] + '</span><span style="text-align:right;font-weight:700;word-break:break-word">' + esc(r[1]) + "</span></div>"
   }).join("") + "</div>";
   return {
-    main: '<div class="sc"><div style="max-width:560px;margin:0 auto">' +
-      '<div style="text-align:center;margin:8px 0 20px">' + photoCircle(96) + photoButtons() + '<p class="er" id="photoError" style="text-align:center"></p>' +
-      '<h2 style="margin:2px 0 6px;font-size:26px">' + esc(displayName()) + '</h2><span class="chip">Student</span></div>' +
+    main: '<div class="sc"><div class="settings"><header class="prof">' + photoCircle(88) +
+      '<h2>' + esc(displayName()) + "</h2><p>" + esc(ME.program || "Student") + "</p>" + photoButtons() + "</header>" +
+      '<p class="er" id="photoError" style="text-align:center;margin:0"></p>' +
       about + themeCard() + passwordCard() + myDataCard() +
-      '<div class="card"><button style="width:100%;color:var(--er)" onclick="leaveGuard(logOut)">Log out</button></div></div></div>'
+      '<button class="logout" onclick="leaveGuard(logOut)">' + ic("logout", 18) + "Log out</button></div></div>"
   }
 }
 
@@ -29,12 +32,12 @@ function settingsView() {
 function photoCircle(size) {
   var inside = ME.photo ? '<img src="' + ME.photo + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : esc(displayName().slice(0, 2).toUpperCase());
   return '<div style="width:' + size + "px;height:" + size + "px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;overflow:hidden;background:var(--acb);color:var(--ac);font-size:" +
-    Math.round(size / 3) + 'px;font-weight:800;border:4px solid var(--s2);box-shadow:0 0 0 3px var(--sh),0 12px 24px -12px rgba(0,37,131,.5)">' + inside + "</div>"
+    Math.round(size / 3) + 'px;font-weight:800;border:4px solid #FFB800">' + inside + "</div>"
 }
 function photoButtons() {
-  return '<label class="p" style="display:inline-block;cursor:pointer;padding:8px 16px;border-radius:14px;font-weight:700;margin:0;font-size:14px;color:var(--bg)">' +
+  return '<label class="photo-b">' +
     (ME.photo ? "Choose another" : "Choose a photo") + '<input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label>' +
-    (ME.photo ? ' <button onclick="ME.photo=\'\';render()" style="margin-left:6px">Remove</button>' : "")
+    (ME.photo ? ' <button class="photo-b" onclick="ME.photo=\'\';render()">Remove</button>' : "")
 }
 function pickPhoto(input) {
   var f = input.files[0];
@@ -68,7 +71,7 @@ function themeSet(t) {
 }
 function themeCard() {
   var cur = themeGet();
-  return '<div class="card"><b>Appearance</b><p class="sm" style="margin:2px 0 10px">Choose how LearnLink looks on this device. System follows your phone or computer.</p>' +
+  return '<div class="card">' + setHead("bulb", "Appearance") + '<p class="sm" style="margin:2px 0 10px">Choose how LearnLink looks on this device. System follows your phone or computer.</p>' +
     '<div class="seg" role="radiogroup" aria-label="Theme">' + THEMES.map(function (x) {
       return '<button role="radio" aria-checked="' + (cur === x[0]) + '" class="' + (cur === x[0] ? "on" : "") + '" onclick="themeSet(\'' + x[0] + "')\">" + x[1] + "</button>"
     }).join("") + "</div></div>"
@@ -77,7 +80,7 @@ function themeCard() {
 /* ---------- password: change it with the current one (forgot it? "Forgot password?" on the login page) ---------- */
 // The form is drawn hidden and opened by the first tap, without a redraw, so typed passwords never go through render().
 function passwordCard() {
-  return '<div class="card"><b>Password</b><p class="sm" style="margin:2px 0 10px">Change the password you use to log in.</p>' +
+  return '<div class="card">' + setHead("key", "Password") + '<p class="sm" style="margin:2px 0 10px">Change the password you use to log in.</p>' +
     '<div id="pwForm" style="display:none">' +
     '<label class="sm" for="pwCurrent">Current password</label><input id="pwCurrent" type="password" autocomplete="current-password" style="width:100%;margin:4px 0 10px">' +
     '<label class="sm" for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" style="width:100%;margin:4px 0 2px">' +
@@ -122,7 +125,7 @@ function changePassword() {
 
 /* ---------- my data (Data Privacy Act, RA 10173): download everything, or delete all chats ---------- */
 function myDataCard() {
-  return '<div class="card"><b>Privacy and my data</b><p class="sm">Your chats are private. Faculty only see anonymous summaries. You can download everything LearnLink keeps about you, or delete your chats, at any time.</p>' +
+  return '<div class="card">' + setHead("lock", "Privacy and my data") + '<p class="sm">Your chats are private. Faculty only see anonymous summaries. You can download everything LearnLink keeps about you, or delete your chats, at any time.</p>' +
     '<button onclick="deleteMyChats()">Delete my chats</button> <button onclick="downloadMyData()">Download my data</button><p class="sm" id="dataMessage" style="margin:8px 0 0"></p></div>'
 }
 function dataMessage(t) {

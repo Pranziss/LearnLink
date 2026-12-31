@@ -100,6 +100,9 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `apps/faculty.html` | Faculty app shell: courses, module uploads, Classroom sync, Insights, settings. |
 | `apps/admin.html` | Admin app shell: overview, users, courses, analytics, audit log. |
 | `css/theme.css` | The one place colors are defined (BISU blue + gold, light and dark). Loaded after each page's own stylesheet by the student, faculty, admin and login pages. |
+| `css/fonts.css` | The Nunito font, loaded from `fonts/` so it works without internet. Used by every page. |
+| `fonts/` | The Nunito font files and their licence (`OFL.txt`). |
+| `img/robot.svg` | The LearnLink robot, for the greeting box on the faculty and admin home pages. |
 | `css/dashboard.css` | Shared look for the faculty and admin dashboards, matching the student app: navy sidebar with icons and course badges, greeting, notices with icons, stat tiles, course colours and banners. |
 | `css/landing.css` | Styles for `index.html`. |
 | `css/login.css` | Styles for `login.html`. |

@@ -121,6 +121,7 @@ body {
   --c4: #BE185D;      /* rose */
   --c5: #2B8A3E;      /* green */
   --c6: #0369A1;      /* sky */
+  --cc-mix: 72%;      /* how much of a course's colour is in text drawn in it (less in dark mode, so it stays readable) */
   --hero1: #002583;   /* home "What do you want to study" box */
   --hero2: #0A1F63;
   --sbb2: #06164A;    /* sidebar gradient end */
@@ -130,6 +131,7 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --cc-mix: 48%;
     --hero1: #1A2C80;
     --hero2: #111C55;
     --sbb2: #070E2E;
@@ -137,6 +139,7 @@ body {
   }
 }
 :root[data-theme="dark"] {
+  --cc-mix: 48%;
   --hero1: #1A2C80;
   --hero2: #111C55;
   --sbb2: #070E2E;

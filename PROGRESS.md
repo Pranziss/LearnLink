@@ -6,8 +6,13 @@ For the details of each change (files, setup steps), see `CHANGES.md`. For every
 Last updated: **Dec 31, 2026**
 
 **Where we stopped (Dec 31):** teachers create their own courses, with course details. "Continue with Google" works on the
-server PC. Students can be moved between sections, and teachers can remove AI-made quiz questions. Linking each section to its own Classroom class comes last (decided Dec 31). The paper is at
+server PC. Students can be moved between sections, and teachers can remove AI-made quiz questions. The whole
+system got a design polish. Linking each section to its own Classroom class comes last (decided Dec 31). The paper is at
 Chapter 1, so no user tests yet.
+
+**The core idea (Dec 31):** students are the users. Teachers only post modules in Google Classroom; LearnLink picks them up
+and answers from them, also when the internet is down. Proposed next, not decided yet: new Classroom Materials publish by
+themselves (now they wait as drafts for the teacher), then the class per section.
 
 ## Road to a finished system (checklist made Dec 2)
 
@@ -61,7 +66,8 @@ nothing faked or missing. The demo already works; this list is what real use nee
 - [ ] Delete unused Ollama models (see "Small fixes waiting").
 
 ### D. Polish and upkeep
-- [ ] **Faculty and admin screens pass** (the student app got one Nov 21).
+- [ ] **Faculty and admin screens pass** (the student app got one Nov 21). Dec 31: their home pages got the new greeting; the
+  inside pages are still as before.
 - [ ] **Clean up the faculty and admin code** like the student app (old sample-data functions replaced later in
   the same file; `admin.js` still has sample lists).
 - [ ] `/ui-check` covers only the student app; add faculty and admin.
@@ -127,6 +133,13 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 ## Done
 
 ### Dec 31, 2026
+- **Design polish of the whole system:** home page with the robot, course tools in one row, a banner in the course's colour,
+  ticked summaries with key-term cards, a stack of flashcards, new settings, sign-up and module reader; icons and study
+  tools on the landing page; the same greeting for teachers and admin. Checked in light and dark, desktop and phone:
+  `/ui-check` 0 failed and 0 errors.
+- **The font no longer needs internet:** it came from Google, so pages looked plainer when the internet was down.
+- **Fixed on the way:** on phones the Sources sheet covered the module it opened; file links were unreadable in dark mode; the
+  landing page said quizzes and password change were "not live yet".
 - **Teachers create their own courses** like Google Classroom classes, with course details; the admin can still manage
   every course. Tested on a separate copy: 21 of 21 checks (teacher and admin forms, who may edit or delete, joining).
 - **"Continue with Google" works:** one address was missing in Google Cloud. Confirmed with a real BISU account; with a
@@ -249,4 +262,4 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 
 ## Not committed yet
 
-As of Dec 31: the Study tools tab (teacher review of quizzes).
+As of Dec 31: the design polish.

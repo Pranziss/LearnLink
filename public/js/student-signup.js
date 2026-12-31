@@ -119,7 +119,7 @@ var GOOGLE_LOGO = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="
 /* ---------- the screens ---------- */
 function signupView() {
   var step = signupStep(), parts = step === 1 ? verifyStep() : detailsStep();
-  return '<div class="au"><div class="card">' + stepBar(step) + parts.body + '<p class="er" id="formError"></p><div style="margin-top:10px">' + parts.foot + "</div>" +
+  return '<div class="au"><div class="card"><div class="au-bot">' + botIcon(step === 1 ? 60 : 44) + "</div>" + stepBar(step) + parts.body + '<p class="er" id="formError"></p><div style="margin-top:10px">' + parts.foot + "</div>" +
     (step === 1 ? '<p class="sm" style="text-align:center;margin-top:14px">Already have an account? <a href="#" onclick="logOut();return false" style="color:var(--ac)">Log in</a></p>' :
       '<p class="sm" style="text-align:center;margin-top:14px">Not you? <a href="#" onclick="SIGNUP.verifiedEmail=\'\';SIGNUP.codeSent=false;render();return false" style="color:var(--ac)">Start over</a></p>') +
     "</div></div>"

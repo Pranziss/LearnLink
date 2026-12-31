@@ -1,5 +1,18 @@
 # Changes log
 
+## Dec 31, 2026: design polish
+
+No database change and no restart. Press Ctrl + Shift + R once.
+
+- **Font served by LearnLink** (new `css/fonts.css`, `public/fonts/`), not by Google, so pages look the same without internet.
+- **Student app** (`student.css`, `student-chat.js`, `student-courses.js`, `student-settings.js`, `student-signup.js`,
+  `student-join.js`): new home, course space, summary, quiz, flashcards, module reader, settings, sign-up and empty pages.
+- **Phones:** a module opened from Sources is no longer half covered by the Sources sheet.
+- **Dark mode:** file links and text in a course's colour are readable (`--cc-mix` in `theme.css`).
+- **Landing page** (`index.html`, `landing.css`): icons and a Study tools part. The old "Coming next" part is gone, because
+  most of what it listed already works.
+- **Teachers, admin, login** (`dashboard.css`, `login.css`, new `img/robot.svg`): the greeting box with the robot, calmer background.
+
 ## Dec 31, 2026: teachers review the AI-made quizzes
 
 **Database change:** new `study_hidden` table. Run `php database/setup.php` once (safe to run again), restart

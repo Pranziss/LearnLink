@@ -21,7 +21,7 @@ function courseView() {
     '<div class="who">' + avatar(c.teacher || "?", "", 26) + "<span>" + [c.teacher || "No instructor assigned yet", c.college, c.section].filter(Boolean).map(esc).join(" · ") + "</span></div>" +
     '<div class="pills"><span>' + count + " module" + (count === 1 ? "" : "s") + "</span>" + (n ? "<span>" + n + " picked</span>" : "") + "</div></header>" +
     (count ? '<div class="sech-row"><h3 class="sech">Modules</h3><span class="sm">Tap to pick, or leave none to use them all</span></div>' :
-      '<div class="card"><b>No modules yet</b><p class="sm" style="margin:4px 0 0">Your teacher hasn’t published any modules for this course. Check back later.</p></div>') +
+      '<div class="card empty" style="margin-top:18px"><span class="empty-i">' + ic("book", 26) + '</span><b>No modules yet</b><p class="sm">Your teacher hasn’t published any modules for this course. Check back later.</p></div>') +
     modules + "</div></div>";
   var bar = count ? '<div class="fl"><span class="chip n">Applies to ' + (n ? n + " picked module" + (n > 1 ? "s" : "") : "all modules") + "</span>" +
     '<div class="bar"><button class="p" onclick="openSpace(\'ask\')">' + ic("chat", 20) + "Ask</button>" +
@@ -50,17 +50,17 @@ function moduleViewer() {
   var c = COURSES[V.course], mod = c && c.modules[V.module];
   if (LIVE && mod && mod.id) return liveModuleViewer(V, mod);
   var sentences = sampleModule(V.course, V.module).summary;
-  return viewerFrame(moduleTitle(V.course, V.module), esc(c.name) + (V.sentences.length ? " · highlighted sentences were used in the answer" : " · mock preview"),
+  return viewerFrame(moduleTitle(V.course, V.module), esc(c.name) + (V.sentences.length ? " · highlighted sentences were used in the answer" : " · mock preview"), V.course,
     '<h3 style="margin:0 0 12px">' + esc(mod.title) + '</h3><p style="line-height:2;margin:0">' + sentences.map(function (x, i) {
       return V.sentences.indexOf(i) > -1 ? "<mark>" + x + "</mark>" : x
     }).join(" ") + "</p>", 460)
 }
 
-function viewerFrame(title, subtitle, body, width) {
-  return '<div class="vw" id="vw"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)">' +
-    "<div><b>" + title + '</b><div class="sm">' + subtitle + "</div></div>" +
-    '<button class="g" aria-label="Close module" onclick="closeViewer()">✕</button></div>' +
-    '<div id="vwb" style="flex:1;overflow-y:auto;padding:24px;display:grid;place-items:start center"><div class="card" style="max-width:' + width + 'px;width:100%;padding:22px">' + body + "</div></div></div>"
+function viewerFrame(title, subtitle, course, body, width) {
+  return '<div class="vw" id="vw" style="' + ccStyle(course) + '"><div class="vw-h">' + courseBadge(course, 38) +
+    '<div class="vw-t"><b>' + title + '</b><div class="sm">' + subtitle + "</div></div>" +
+    '<button class="g" aria-label="Close module" onclick="closeViewer()">' + ic("x", 18) + "</button></div>" +
+    '<div id="vwb"><div class="card" style="max-width:' + width + 'px">' + body + "</div></div></div>"
 }
 
 // The module's real text: what LearnLink reads from its files, loaded once per module (MODULE_TEXT[id]).
@@ -96,8 +96,8 @@ function liveModuleViewer(V, mod) {
   else {
     var files = d.files.filter(function (f) { return f.download });
     body = (d.text ? d.text.replace(/\r/g, "").split(/\n\s*\n/).map(block).join("") : '<p class="sm">This module has no readable text yet.</p>') +
-      (files.length ? '<div style="border-top:1px solid var(--bd);margin-top:16px;padding-top:12px"><b class="sm">Files</b>' + files.map(function (f) {
-        return '<div style="margin-top:6px"><a href="/api/db/materials?action=download&id=' + f.id + '">' + esc(f.name) + "</a></div>"
+      (files.length ? '<div class="files"><b class="sm">Files</b>' + files.map(function (f) {
+        return '<a class="file" href="/api/db/materials?action=download&id=' + f.id + '">' + ic("summary", 18) + "<span>" + esc(f.name) + "</span>" + ic("download", 16) + "</a>"
       }).join("") + "</div>" : "")
   }
   if (hits && !V.scrolled) {
@@ -105,7 +105,7 @@ function liveModuleViewer(V, mod) {
     setTimeout(function () { var e = $("phl"); if (e) e.scrollIntoView({ block: "center", behavior: "smooth" }) }, 300);   // after the slide-in
   }
   return viewerFrame(moduleTitle(V.course, V.module),
-    esc(COURSES[V.course].name) + (hits ? " · highlighted: the passage behind source [" + V.n + "]" : " · the text LearnLink answers from"), body, 720)
+    esc(COURSES[V.course].name) + (hits ? " · highlighted: the passage behind source [" + V.n + "]" : " · the text LearnLink answers from"), V.course, body, 720)
 }
 
 /* ---------- course space ---------- */
@@ -139,10 +139,11 @@ function spaceView() {
   var c = COURSES[S.course];
   var scope = S.selected.length ? S.selected.slice().sort().map(function (i) {
     return '<span class="chip">' + moduleTitle(S.course, i) + '<button aria-label="Remove module" onclick="removeFromScope(' + i + ')">✕</button></span>'
-  }).join("") : '<span class="chip n">All modules in ' + esc(c.name) + "</span>";
-  var head = '<div class="sc"><div class="space" style="' + ccStyle(S.course) + '"><div class="space-h"><button class="g" aria-label="Back to modules" onclick="leaveGuard(function(){S.view=\'course\';render()})">' + ic("left", 20) + "</button>" +
-    courseBadge(S.course, 36) + "<b>" + esc(c.name) + "</b></div>" +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 14px"><span class="sm">Scope</span>' + scope + "</div>" +
+  }).join("") : '<span class="chip">All modules</span>';
+  var head = '<div class="sc"><div class="space" style="' + ccStyle(S.course) + '"><header class="cbanner space-top">' + ic(courseIconName(S.course), 130, "cbanner-bg") +
+    '<div class="space-h"><button class="g" aria-label="Back to modules" onclick="leaveGuard(function(){S.view=\'course\';render()})">' + ic("left", 20) + "</button>" +
+    "<b>" + esc(c.name) + "</b></div>" +
+    '<div class="space-s"><span>Studying</span>' + scope + "</div></header>" +
     '<div class="seg">' + SPACE_TABS.map(function (t) {
       return '<button class="' + (S.spaceTab === t[0] ? "on" : "") + '" onclick="openSpace(\'' + t[0] + "')\">" + ic(t[2], 17) + t[1] + "</button>"
     }).join("") + "</div>";
@@ -159,12 +160,12 @@ function spaceAskTab() {
       }).join("") + "</div>")
   }).join("");
   if (S.spaceTyping) h += questionBubble(S.spaceTyping.question) + answerRow(typingDots(S.spaceTyping.status));
-  if (!S.spaceChat.length && !S.spaceTyping) h += '<div class="card" style="text-align:center;padding:22px"><b>Ask about ' +
-    (S.selected.length ? "the selected module" + (S.selected.length > 1 ? "s" : "") : "this course") + '</b><p class="sm">Answers come only from the modules in scope.</p>' +
+  if (!S.spaceChat.length && !S.spaceTyping) h += '<div class="card empty">' + botIcon(58) + "<b>Ask about " +
+    (S.selected.length ? "the selected module" + (S.selected.length > 1 ? "s" : "") : "this course") + '</b><p class="sm">Answers come only from the modules you’re studying.</p>' +
     '<div class="fu" style="justify-content:center">' + ["Summarize this", "What are the key terms?", "Quiz me with 3 questions"].map(function (t) {
       return '<button class="sug" onclick="spaceAsk(this.textContent)">' + t + "</button>"
     }).join("") + "</div></div>";
-  return h + '<div style="display:flex;gap:8px;margin-top:14px"><input id="spaceInput" placeholder="Ask a question…" style="flex:1" onkeydown="if(event.key===\'Enter\')spaceAsk()"><button class="p" onclick="spaceAsk()">Ask</button></div>'
+  return h + '<div class="askb space-ask"><input id="spaceInput" placeholder="Ask a question…" onkeydown="if(event.key===\'Enter\')spaceAsk()"><button class="p" onclick="spaceAsk()">Ask</button></div>'
 }
 
 // Ask in the course space (typed, or a suggestion). Live: the real AI, limited to this course; it never falls back to
@@ -205,10 +206,10 @@ function summaryTab() {
     if (x.state === "error") return '<div class="card" style="margin-bottom:10px">' + head + studyProblem("summary", x.error) + "</div>";
     var s = x.items;
     return '<div class="card" style="margin-bottom:10px">' + head +
-      '<ul style="padding-left:18px;line-height:1.7;margin:6px 0 0">' + s.points.map(function (p) { return "<li>" + esc(p) + "</li>" }).join("") + "</ul>" +
-      (s.terms.length ? '<p class="sm" style="margin:12px 0 4px"><b>Key terms</b></p>' + s.terms.map(function (t) {
-        return '<p style="margin:0 0 6px;line-height:1.6"><b>' + esc(t.term) + "</b>: " + esc(t.meaning) + "</p>"
-      }).join("") : "") + "</div>"
+      '<ul class="pts">' + s.points.map(function (p) { return "<li>" + ic("check", 13) + "<span>" + esc(p) + "</span></li>" }).join("") + "</ul>" +
+      (s.terms.length ? '<h4 class="terms-h">Key terms</h4><dl class="terms">' + s.terms.map(function (t) {
+        return "<div><dt>" + esc(t.term) + "</dt><dd>" + esc(t.meaning) + "</dd></div>"
+      }).join("") + "</dl>" : "") + "</div>"
   }).join("") + aiNote()
 }
 
@@ -255,8 +256,8 @@ function quizTab() {
     return "<i" + (i < S.quizIndex ? ' class="done"' : i === S.quizIndex ? ' class="' + (picked === null ? "now" : right ? "done" : "miss") + '"' : "") + "></i>"
   }).join("") + "</div>";
   return studyFailed("quiz", st) + steps +
-    '<p class="sm" style="margin:10px 0 4px">Question ' + (S.quizIndex + 1) + " of " + qs.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, Q.module) : "") + "</p>" +
-    '<p class="qq">' + esc(Q.question) + "</p>" +
+    '<div class="qcard"><p class="sm">Question ' + (S.quizIndex + 1) + " of " + qs.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, Q.module) : "") + "</p>" +
+    '<p class="qq">' + esc(Q.question) + "</p></div>" +
     Q.options.map(function (o, i) {
       return '<button class="opt' + (picked === null ? "" : i === Q.answer ? " ok" : i === picked ? " bad" : "") + '" onclick="pickAnswer(' + i + ')"><span class="key">' + "ABCDEF"[i] + "</span><span>" + esc(o) + "</span></button>"
     }).join("") +
@@ -301,9 +302,8 @@ function flashcardsTab() {
   return studyFailed("cards", st) +
     '<div class="qprog" aria-hidden="true">' + cards.map(function (x, i) { return "<i" + (i < S.cardIndex ? ' class="done"' : i === S.cardIndex ? ' class="now"' : "") + "></i>" }).join("") + "</div>" +
     '<p class="sm" style="text-align:center;margin:10px 0">Card ' + (S.cardIndex + 1) + " of " + cards.length + (st.ready.length > 1 ? " · " + moduleTitle(S.course, k.module) : "") + "</p>" +
-    '<div class="card fc' + (S.cardFlipped ? " back" : "") + '" onclick="S.cardFlipped=!S.cardFlipped;render()" role="button" tabindex="0" aria-label="Flip the card" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();this.click()}"><div>' +
-    '<div class="fc-k">' + (S.cardFlipped ? "Answer" : "Question") + '</div><p>' + esc(S.cardFlipped ? k.back : k.front) + "</p></div></div>" +
-    '<p class="sm" style="text-align:center">Tap the card to flip</p>' +
+    '<div class="deck left' + Math.min(2, cards.length - 1 - S.cardIndex) + '"><div class="card fc' + (S.cardFlipped ? " back" : "") + '" onclick="S.cardFlipped=!S.cardFlipped;render()" role="button" tabindex="0" aria-label="Flip the card" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();this.click()}"><div>' +
+    '<div class="fc-k">' + (S.cardFlipped ? "Answer" : "Question") + '</div><p>' + esc(S.cardFlipped ? k.back : k.front) + '</p></div><span class="fc-tip">' + ic("retry", 14) + "Tap the card to flip</span></div></div>" +
     '<div class="fc-nav"><button onclick="nextCard(-1)">' + ic("left", 18) + "Previous</button><button class=\"p\" onclick=\"nextCard(1)\">Next" + ic("right", 18) + "</button></div>" + aiNote()
 }
 function nextCard(step) {

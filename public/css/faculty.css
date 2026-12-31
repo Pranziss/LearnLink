@@ -115,7 +115,8 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(460px 340px at 6% 8%, var(--bl1), transparent 70%), radial-gradient(520px 380px at 96% 92%, var(--bl2), transparent 70%);
+  background: radial-gradient(900px 480px at 100% 0%, var(--bl2), transparent 70%);
+  opacity: .55;
 }
 
 h2,

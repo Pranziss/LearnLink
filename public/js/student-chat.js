@@ -29,7 +29,7 @@ function sidebar() {
   var recent = !S.searchOpen && SAVED_CHATS.length ? '<div class="lbl">Recent</div>' + SAVED_CHATS.slice(0, 4).map(function (h) {
     return '<button class="it rc" onclick="openChat(' + (+h.id) + ')">' + ic("chat", 15) + "<span>" + esc(h.title) + "</span></button>"
   }).join("") : "";
-  var me = ME.program ? esc(ME.program) + (ME.year ? " · Year " + esc(ME.year) : "") : "Student";
+  var me = ME.program ? esc(ME.program) + (ME.year ? " · " + esc(ME.year) : "") : "Student";
   return '<aside id="sb">' +
     '<div class="brand">' + botIcon(30) + "<b>LearnLink</b></div>" +
     '<button class="p sb-new" data-t="New chat" onclick="newChat()">' + ic("plus", 18) + "New chat</button>" +
@@ -115,8 +115,8 @@ function homeView() {
   var now = new Date(), h = now.getHours();
   var hello = (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (firstName() ? ", " + esc(firstName()) : "");
   var recent = SAVED_CHATS.slice(0, 3).map(function (c) {
-    return '<button class="tile" onclick="openChat(' + (+c.id) + ')"><span class="tile-i">' + ic("chat", 18) + '</span><span class="tile-k">Chat</span>' +
-      "<b>" + esc(c.title) + '</b><span class="tile-go">Continue ' + ic("right", 14) + "</span></button>"
+    return '<button class="tile" onclick="openChat(' + (+c.id) + ')"><span class="tile-i">' + ic("chat", 18) + "</span>" +
+      '<span class="tile-t"><b>' + esc(c.title) + "</b><small>Continue this chat</small></span>" + ic("right", 16) + "</button>"
   }).join("");
   var courses = COURSES.map(function (c, i) {
     var n = c.modules.length;
@@ -124,11 +124,11 @@ function homeView() {
       "<b>" + esc(c.name) + "</b><span>" + esc(c.teacher || "No instructor assigned yet") + (c.college ? " · " + esc(c.college) : "") + "</span></button>" +
       '<div class="ccard-b"><span class="sm">' + (n ? n + " module" + (n > 1 ? "s" : "") : "No modules yet") + "</span>" +
       (n ? '<div class="ccard-acts">' + [["ask", "chat", "Ask"], ["sum", "summary", "Summary"], ["quiz", "quiz", "Quiz"], ["fc", "cards", "Flashcards"]].map(function (a) {
-        return '<button onclick="courseGo(' + i + ",'" + a[0] + "')\">" + ic(a[1], 15) + a[2] + "</button>"
+        return '<button onclick="courseGo(' + i + ",'" + a[0] + "')\">" + ic(a[1], 18) + a[2] + "</button>"
       }).join("") + "</div>" : "") + "</div></div>"
   }).join("");
   return '<div class="sc"><div class="home">' +
-    '<div class="hello"><span>' + DAYS[now.getDay()] + ", " + MONTHS[now.getMonth()] + " " + now.getDate() + "</span><h1>" + hello + "</h1></div>" +
+    '<div class="hello"><span>' + DAYS[now.getDay()] + ", " + MONTHS[now.getMonth()] + " " + now.getDate() + "</span><h1>" + hello + '</h1><div class="peek" aria-hidden="true">' + botIcon(104) + "</div></div>" +
     '<section class="hero"><h2>What do you want to study today?</h2>' +
     "<p>Your teachers’ modules come first, with sources. Anything else gets a clearly labeled general answer.</p>" +
     askBox("Ask anything about your courses…") +

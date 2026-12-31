@@ -54,8 +54,8 @@ function joinDialog() {
 
 // Home screen, when the student is in no class yet.
 function noClassCard() {
-  return '<div class="card" style="text-align:center;padding:24px;margin-top:22px"><b>You’re not in any class yet</b>' +
-    '<p class="sm" style="margin:4px 0 14px">Ask your teacher for the class code. Then your courses and their modules show up here.</p>' +
+  return '<div class="card empty"><span class="empty-i">' + ic("cap", 26) + "</span><b>You’re not in any class yet</b>" +
+    '<p class="sm">Ask your teacher for the class code. Then your courses and their modules show up here.</p>' +
     '<button class="p" onclick="openJoin()">Join a class</button></div>'
 }
 

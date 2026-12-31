@@ -80,7 +80,8 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(460px 340px at 6% 8%,var(--bl1),transparent 70%),radial-gradient(520px 380px at 96% 92%,var(--bl2),transparent 70%);
+  background: radial-gradient(900px 480px at 100% 0%, var(--bl2), transparent 70%);
+  opacity: .55;
 }
 
 button,
@@ -377,10 +378,10 @@ label {
   .hero li::before {
     content: "";
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: #FFB800;
+    background: #FFB800 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A1A45' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7L10 17l-5-5'/%3E%3C/svg%3E") center / 13px no-repeat;
     margin-right: 12px;
     vertical-align: middle;
   }
