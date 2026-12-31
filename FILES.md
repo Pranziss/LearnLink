@@ -61,6 +61,7 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 | `chats.php` | Students' chat history: list, save a question and answer, delete, export all my data / delete all (RA 10173). |
 | `feedback.php` | Helpful / not helpful ratings on answers; totals and poorly rated questions for faculty. |
 | `stats.php` | Anonymous statistics for the faculty Insights tab and the admin overview. |
+| `study.php` | Quiz questions, flashcards and summary points a teacher removed: remove, put back (course's teacher or admin), and the list Node reads. |
 | `settings.php` | AI settings from the admin page (match level, general answers): saved in MySQL, read by Node for every answer, changes written to the audit log. |
 | `google.php` | Classroom sync endpoints for teachers: connect / disconnect Google, link a class, sync now, preview, publish, skip, restore drafts. `sync_all` is called by `server.js` on a timer. |
 
@@ -68,7 +69,7 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 
 | File | Purpose |
 | --- | --- |
-| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sections, enrollments, sign-up requests, password resets, audit log, settings. |
+| `schema.sql` | All MySQL tables: users, courses, modules, materials, chats, feedback, Google accounts / links / items / sync log, class lists, sections, enrollments, sign-up requests, password resets, removed study items, audit log, settings. |
 | `setup.php` | Run once (and after updates): `php database/setup.php`. Creates the database and tables, creates `.env` with a `RELOAD_KEY` if missing, adds demo accounts with random passwords, imports `modules/`. Safe to re-run. |
 | `reset_admin.php` | `php database/reset_admin.php`: prints a new admin password (creates an admin if none exists). |
 | `reset_password.php` | `php database/reset_password.php <email>`: prints a new password for any account. |
@@ -123,6 +124,7 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `js/ui-kit.js` | Shared by the student, faculty and admin apps: line icons (`ic()`), the robot logo, course colours and icons, avatars. Loaded before each app's own scripts. |
 | `js/faculty.js` | Faculty app: courses, modules and uploads, Insights charts, home page. Shows sample data only when opened without the server. |
 | `js/faculty-sections.js` | Students tab: sections, join codes and the students in them. |
+| `js/faculty-study.js` | Study tools tab: the AI-made quiz questions, flashcards and summaries, with Remove / Put back. |
 | `js/course-form.js` | The course details form (subject code with suggestions of codes in use, name, college, program, year level, semester, school year), shared by the faculty page (New course, Course details) and the admin page. |
 | `js/faculty-classroom.js` | Faculty "Classroom" tab: connect Google, link a class, review and publish drafts, sync history. |
 | `js/faculty-settings.js` | Faculty Settings page: photo, profile, appearance, password, log out. |

@@ -96,6 +96,7 @@ var STUDY_ERRORS = {
   too_many_requests: "That was a lot of requests at once. Wait a few seconds, then try again.",
   empty_module: "This module has no readable text yet, so there is nothing to make it from.",
   no_module: "This module isn’t available anymore. Your teacher may have hidden it.",
+  removed: "Your teacher took these out. Read the module instead.",
   study_failed: "The AI couldn’t make a good one this time. Try again."
 };
 function studyError(code) { return STUDY_ERRORS[code] || "Couldn’t reach LearnLink. Check that you’re on the campus Wi‑Fi, then try again." }

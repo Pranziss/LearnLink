@@ -233,6 +233,19 @@ CREATE TABLE IF NOT EXISTS enrollments (
   FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Quiz questions, flashcards and summary points a teacher removed (faculty "Study tools" tab, api/study.php). The items
+-- themselves are made by Node and kept in .cache/study.json; item = itemId() in study.js, made from the question's own
+-- text, so it stays removed when the module is made again.
+CREATE TABLE IF NOT EXISTS study_hidden (
+  course_id  VARCHAR(60) NOT NULL,
+  item       CHAR(40) NOT NULL,
+  hidden_by  INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (course_id, item),
+  FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
+  FOREIGN KEY (hidden_by) REFERENCES users(id)   ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Settings the admin changes in the app (AI settings page): ai_level = match level 1-5 (3 = Balanced),
 -- ai_general = 1/0 (general answers on/off). Read by Node through api/settings.php for every student's answers.
 CREATE TABLE IF NOT EXISTS settings (

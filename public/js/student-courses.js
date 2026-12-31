@@ -218,7 +218,7 @@ function aiNote() {
 }
 // A failed module: what happened, and a Try again button.
 function studyProblem(kind, code) {
-  return '<p class="sm" style="margin:8px 0 8px">' + studyError(code) + '</p><button onclick="retryStudy(\'' + kind + '\')">Try again</button>'
+  return '<p class="sm" style="margin:8px 0 8px">' + studyError(code) + '</p>' + (code === "removed" ? "" : '<button onclick="retryStudy(\'' + kind + '\')">Try again</button>')
 }
 // While a quiz or the flashcards are being made: "2 of 3 modules ready".
 function studyWaiting(st, what) {
@@ -229,10 +229,10 @@ function studyWaiting(st, what) {
 // Some modules failed: a line above the content, or the whole tab when nothing worked.
 function studyFailed(kind, st) {
   if (!st.failed.length) return "";
-  if (!st.ready.length) return '<div class="card" style="text-align:center;padding:22px">' + chip("Couldn’t make it", "w") + studyProblem(kind, st.failed[0].error) + "</div>";
+  if (!st.ready.length) return '<div class="card" style="text-align:center;padding:22px">' + chip(st.failed[0].error === "removed" ? "Not available" : "Couldn’t make it", "w") + studyProblem(kind, st.failed[0].error) + "</div>";
   var names = st.failed.map(function (x) { return moduleTitle(S.course, x.module) }).join(", ");
-  return '<p class="sm" style="margin:0 0 10px">Left out: ' + names + ". " + studyError(st.failed[0].error) +
-    ' <a href="#" onclick="retryStudy(\'' + kind + '\');return false" style="color:var(--ac)">Try again</a></p>'
+  return '<p class="sm" style="margin:0 0 10px">Left out: ' + names + ". " + studyError(st.failed[0].error) + (st.failed[0].error === "removed" ? "" :
+    ' <a href="#" onclick="retryStudy(\'' + kind + '\');return false" style="color:var(--ac)">Try again</a>') + "</p>"
 }
 
 /* Quiz tab: the questions of all modules in scope, in module order */

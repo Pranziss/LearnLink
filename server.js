@@ -3,7 +3,7 @@
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib");
 const R = require("./retrieval");
-const { createStudy } = require("./study");                                     // Summary / Quiz / Flashcards
+const { createStudy, visible, review } = require("./study");                                     // Summary / Quiz / Flashcards
 const { PERSONA, GROUNDED, GENERAL_RULES, CHAT_RULES } = require("./prompts");   // the prompt texts
 
 // Tiny .env loader, so you don't need any package for it. A "# comment" after a value is ignored (same as api/_env.php).
@@ -144,6 +144,20 @@ const study = createStudy({
     finally { release(); }
   }
 });
+// Items teachers removed (api/study.php): course id -> Set of item ids. null = not known, so it is read again before any
+// study tool is shown: a removed question must never reach a student because the list could not be read.
+let removedItems = null, removedRead = 0;
+async function loadRemoved() {
+  const me = ++removedRead;
+  removedItems = null;
+  try {
+    const r = await fetch(`${PHP_API}/study.php?action=hidden`, { headers: { "x-reload-key": RELOAD_KEY }, signal: AbortSignal.timeout(3000) });
+    const j = await r.json(), m = new Map();
+    for (const [course, item] of j.hidden) { if (!m.has(course)) m.set(course, new Set()); m.get(course).add(item); }
+    if (me === removedRead) removedItems = m;                    // a newer read has started: leave it to that one
+    return m;
+  } catch { return null; }
+}
 let modelReady = false;
 const prepareStudy = () => { if (STUDY_PREPARE && modelReady) study.prepareAll().catch(() => {}); };
 
@@ -310,7 +324,9 @@ function proxyPhp(req, res, url, send) {
   const up = http.request({ hostname: t.hostname, port: t.port || 80, path: t.pathname + t.search, method: req.method, headers }, (r) => {
     if (name === "sections" && req.method === "POST") seen.clear();         // who may see which course just changed
     const h = { ...r.headers }; delete h.connection; delete h["keep-alive"];
-    res.writeHead(r.statusCode, h); r.pipe(res);
+    const reply = () => { res.writeHead(r.statusCode, h); r.pipe(res); };
+    if (name === "study" && req.method === "POST") return loadRemoved().then(reply);   // a teacher removed or put back an item: use it from now on
+    reply();
   });
   up.on("error", () => { if (!res.headersSent) send(502, { error: "php_unreachable" }); else res.end(); });
   req.pipe(up);
@@ -453,7 +469,8 @@ http.createServer(async (req, res) => {
   }
   // Study tools for the course space: { kind: "summary" | "quiz" | "cards", course: course id, modules: [module numbers] }.
   // One JSON object per line as each module is ready: {type:"module", num, title, items} or {type:"module", num, error},
-  // then {type:"done"}. Ready-made ones (the usual case) come back at once.
+  // then {type:"done"}. Ready-made ones (the usual case) come back at once. Items a teacher removed are left out.
+  // Teachers and the admin can add review: true: items is then a list of { id, hidden, part, text, item }, removed ones too.
   if (req.method === "POST" && url.pathname === "/api/study") {
     if (limited(req.socket.remoteAddress)) return send(429, { error: "too_many_requests" });
     let who;
@@ -462,11 +479,21 @@ http.createServer(async (req, res) => {
       const course = String(body.course || ""), nums = (Array.isArray(body.modules) ? body.modules : []).map(Number).filter(Number.isInteger).slice(0, 12);
       if (!study.KINDS.includes(body.kind) || !nums.length) return send(400, { error: "bad_request" });
       if (who.allowed && !who.allowed.includes(course)) return send(403, { error: "forbidden" });
+      if (body.review) {
+        let u = null;
+        try { u = await whoIs(req); } catch { return send(503, { error: "php_unreachable" }); }
+        if (!u || (u.role !== "faculty" && u.role !== "admin")) return send(403, { error: "forbidden" });
+      }
+      if (!removedItems && !(await loadRemoved()) && REQUIRE_LOGIN) return send(503, { error: "php_unreachable" });
       res.writeHead(200, { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
       for (const num of nums) {
         try {
           const r = await study.get(body.kind, course, num);
-          res.write(JSON.stringify({ type: "module", num, title: r.title, items: r.items, cached: r.cached }) + "\n");
+          const removed = removedItems || (await loadRemoved());         // read now, not before: making a quiz takes seconds
+          if (!removed && REQUIRE_LOGIN) throw { code: 503, msg: "php_unreachable" };
+          const items = (body.review ? review : visible)(body.kind, r.items, (removed && removed.get(course)) || new Set());
+          if (!items) throw { code: 404, msg: "removed" };
+          res.write(JSON.stringify({ type: "module", num, title: r.title, items, cached: r.cached }) + "\n");
         } catch (e) {
           if (!e.code) console.error("Study error:", e.message || e);
           res.write(JSON.stringify({ type: "module", num, error: e.code ? e.msg : errCode(e) }) + "\n");

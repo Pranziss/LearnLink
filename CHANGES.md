@@ -1,5 +1,18 @@
 # Changes log
 
+## Dec 31, 2026: teachers review the AI-made quizzes
+
+**Database change:** new `study_hidden` table. Run `php database/setup.php` once (safe to run again), restart
+`npm start`, then press Ctrl + Shift + R once. Without the table, Summary / Quiz / Flashcards don't open.
+
+- **New Study tools tab for teachers** (`faculty-study.js`, `api/study.php`): every quiz question (right answer marked),
+  flashcard and summary point of their published modules, with **Remove** and **Put back**. Only the course's teacher or
+  the admin can do it, and it goes in the audit log.
+- **Students stop getting a removed item at once** (`server.js`, `visible()` in `study.js`). It stays removed when the module
+  is made again and the same question comes back. If the list can't be read, study tools wait instead of showing it.
+- When everything of a module is removed, students read "Your teacher took these out" (`student-study.js`,
+  `student-courses.js`).
+
 ## Dec 31, 2026: codes that land in Spam
 
 No database change and no restart.

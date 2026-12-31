@@ -278,7 +278,8 @@ with simultaneous users. `http://localhost:3000/api/status` shows the model and 
 ## Not done yet (be honest about these in the paper)
 
 - **Quiz quality depends on the 4B model.** The right answer is often the longest option, and some questions come out
-  slightly off. A teacher should look through the quizzes; teachers can't edit them inside LearnLink yet.
+  slightly off. Teachers should look through them in the course's **Study tools** tab
+  and remove the wrong ones (they can't edit them).
 - **Sample data** (the original design screens) only shows when an app page is opened with `?demo`, for example
   `http://localhost:3000/apps/admin.html?demo`. It carries a red "DEMO · SAMPLE DATA" label.
 - **AI settings on the admin page** (match level, general answers) only affect that admin's own browser; they aren't

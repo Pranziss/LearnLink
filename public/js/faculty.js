@@ -772,6 +772,7 @@ function tabs() {
     g ? ["gc", "Classroom" + (g.linked && g.drafts.length ? " (" + g.drafts.length + ")" : ""), "cap"] : null,
     // Live: sections and join codes (faculty-sections.js). ?demo: the sample join requests below.
     ["enr", window.LL_DEMO ? "Enrollment" + (c.req.length ? " (" + c.req.length + ")" : "") : "Students", "people"],
+    window.LL_DEMO ? null : ["stu", "Study tools", "quiz"],      // faculty-study.js
     ["ins", "Insights", "chart"],
     ["tst", "Test chat", "chat"]
   ].filter(Boolean).map(function (t) {
@@ -793,7 +794,7 @@ function course() {
     '<span class="cbanner-i">' + ic(courseIconFor(c.n), 24) + '</span><span><h2>' + E(c.n) + '</h2><span class="cb-s">' + E(c.s) + (c.raw ? " · " + E(cfTerm(c.raw)) : "") + '</span></span>' +
     (c.raw ? '<button class="g cb-edit" onclick="editCourse()" aria-label="Course details">' + ic("edit", 17) + '<span>Course details</span></button>' : "") + '</div>' +
     '<div id="cs">' + csum() + '</div></header>' + '<div class="seg" id="tb">' + tabs() + '</div>' +
-    (S.tab === "mat" ? mat() : S.tab === "gc" ? gcTab() : S.tab === "enr" ? enr() : S.tab === "ins" ? ins() : tst()) + '</div></div>';
+    (S.tab === "mat" ? mat() : S.tab === "gc" ? gcTab() : S.tab === "enr" ? enr() : S.tab === "stu" ? studyTab() : S.tab === "ins" ? ins() : tst()) + '</div></div>';
 }
 
 /* ==========================================================================

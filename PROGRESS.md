@@ -6,9 +6,9 @@ For the details of each change (files, setup steps), see `CHANGES.md`. For every
 Last updated: **Dec 31, 2026**
 
 **Where we stopped (Dec 31):** teachers create their own courses, with course details. "Continue with Google" works on the
-server PC. Students can be moved between sections. Next: teachers review the AI-made quizzes. Linking each section to its
-own Classroom class comes last (decided Dec 31). The paper is at Chapter 1, so no
-user tests yet.
+server PC. Students can be moved between sections, and teachers can remove AI-made quiz questions. Next: the faculty view of
+unanswered questions. Linking each section to its own Classroom class comes last (decided Dec 31). The paper is at
+Chapter 1, so no user tests yet.
 
 ## Road to a finished system (checklist made Dec 2)
 
@@ -26,8 +26,9 @@ nothing faked or missing. The demo already works; this list is what real use nee
 - [x] **Teachers create their own courses, with course details** (done Dec 31): subject code, program, year level, semester,
   school year. Two teachers of one subject each get their own course (ids `it-313`, `it-313-2`).
 - [ ] Fill in the details of the 7 courses from before this (subject code and semester are still blank).
-- [ ] **Teacher review of quizzes / summaries / flashcards.** See and remove AI-made questions that are off (see
-  "Known limits" below).
+- [x] **Teacher review of quizzes / summaries / flashcards** (done Dec 31): the Study tools tab. Teachers can remove items
+  and put them back, not edit them or ask for new ones.
+- [ ] **Teachers go through the quizzes** of the demo courses in Study tools before the demo.
 - [ ] **Scanned PDFs (OCR),** running locally. Now scans are marked failed and can't be used.
 - [ ] **Faculty view of unanswered questions** (asked, but not covered by the modules), so teachers know what to add.
 - [x] **AI settings saved on the server** (done Dec 2, see B).
@@ -88,7 +89,7 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
 ## Next, in order
 
 1. [x] **Real Summary, Quiz and Flashcards, done Nov 27:** made by the AI from each module, kept, and made ahead
-   of time in the background. Still open: a teacher check of the quiz questions (see "Known limits" below).
+   of time in the background. Teachers can remove bad questions since Dec 31.
 2. [x] **Clickable citations, done Nov 27:** clicking [1] opens the module and highlights the passage the answer came from.
 3. [ ] **Demo content and prep:**
    - [ ] real modules for 2 or 3 demo courses (IT 313 is placeholder text, and its module 5 is the wrong file)
@@ -103,8 +104,7 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
   The prompt asks for options of the same length, but the 4B model only partly follows it.
 - **Some questions are a little off.** Example seen in testing: "What is the purpose of hashing?" with the right
   answer "protect data from unauthorized disclosure and modification" (the module only says integrity). A teacher
-  should look through the quizzes before students rely on them. Idea for later: let faculty see and remove
-  questions.
+  should look through the quizzes before students rely on them: course → Study tools → Remove.
 - Long modules: only about 9,000 characters (spread over the whole module) are given to the model, so very long
   uploads are summarized from a sample of their paragraphs.
 
@@ -133,6 +133,9 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
   every course. Tested on a separate copy: 21 of 21 checks (teacher and admin forms, who may edit or delete, joining).
 - **"Continue with Google" works:** one address was missing in Google Cloud. Confirmed with a real BISU account; with a
   stand-in for Google, all 10 outcomes work (student, teacher, new student, Gmail, disabled account, cancelled...).
+- **Teachers review the AI-made quizzes, flashcards and summaries** in the new Study tools tab and remove wrong ones;
+  students stop getting them at once. Tested on a separate copy: 17 of 17 checks, plus all 518 items made so far.
+  Database backup from before: `C:/laragon/backups/learnlink-2026-12-31-before-study-review.sql`.
 - **Move a student to another section:** teachers with **Move** on the Students tab, the admin in Edit user → Classes.
   Tested on a separate copy: 19 of 19 checks (who may move whom, both pages, audit log).
 - **For the paper:** flowcharts (`docs/flowcharts/`), Gantt chart (`docs/gantt/`); a progress video script.
@@ -248,4 +251,4 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 
 ## Not committed yet
 
-As of Dec 31: moving students between sections, and the updated notes and setup steps.
+As of Dec 31: the Study tools tab (teacher review of quizzes).

@@ -107,6 +107,25 @@ function check(kind, j) {
   return cards.length ? { cards: cards.slice(0, 10) } : null;
 }
 
+/* ---------- items a teacher removed ---------- */
+// An item's id comes from the question / card front / summary point itself, not from its answer or module number: a removed
+// question stays removed when the module is made again and the same question comes back.
+const itemId = (part, text) => crypto.createHash("sha1").update(part + "|" + text.toLowerCase().replace(/\s+/g, " ").trim()).digest("hex");
+const PARTS = { summary: [["points", (p) => p], ["terms", (t) => t.term]], quiz: [["questions", (q) => q.question]], cards: [["cards", (c) => c.front]] };
+// What students get: the items without the removed ones, or null when none are left. removed = a Set of item ids.
+function visible(kind, items, removed) {
+  const out = {};
+  for (const [part, name] of PARTS[kind]) out[part] = items[part].filter((x) => !removed.has(itemId(part, name(x))));
+  return Object.values(out).some((l) => l.length) ? out : null;
+}
+// What the teacher reviews: every item as { id, hidden, part, text, item }.
+function review(kind, items, removed) {
+  return PARTS[kind].flatMap(([part, name]) => items[part].map((x) => {
+    const id = itemId(part, name(x));
+    return { id, hidden: removed.has(id), part, text: name(x), item: x };
+  }));
+}
+
 /* ---------- the study tools ---------- */
 // dir: the modules/ folder. cacheFile: where results are kept. model: its name (part of the cache key).
 // generate(messages, { format, numPredict, signal }): the model's reply text (server.js queues it on the GPU).
@@ -179,4 +198,4 @@ function createStudy({ dir, cacheFile, model, generate, isIdle }) {
   return { get, prepareAll, KINDS };
 }
 
-module.exports = { createStudy, readModule, check, fitText };
+module.exports = { createStudy, readModule, check, fitText, visible, review };
