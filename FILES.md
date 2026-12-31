@@ -55,7 +55,7 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 | `_mail.php` | Minimal SMTP client for emailing sign-up and password-reset codes (works with a Gmail App Password). |
 | `auth.php` | Accounts: login (password or Google), two-step student sign-up with codes, forgot / change / admin-reset password, logout, `me`. Admin: list, create, edit, disable users; audit log. |
 | `courses.php` | Courses and their modules: list (filtered by role and class list), create (teachers their own, like Classroom classes; admin any), edit details, delete, subject codes in use, assign instructor (admin), publish modules. |
-| `sections.php` | Sections of a course: list with students, add, rename, delete, join code, open / close joining, remove a student; students join with a code. |
+| `sections.php` | Sections of a course: list with students, add, rename, delete, join code, open / close joining, move or remove a student; students join with a code. |
 | `_sections.php` | Makes join codes (used by `sections.php` and `database/setup.php`). |
 | `materials.php` | Teacher file uploads: saves the original in `storage/uploads/`, stores the extracted text, rebuilds `modules/`. |
 | `chats.php` | Students' chat history: list, save a question and answer, delete, export all my data / delete all (RA 10173). |

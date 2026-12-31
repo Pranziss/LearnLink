@@ -1,5 +1,16 @@
 # Changes log
 
+## Dec 31, 2026: move a student to another section
+
+No database change and no restart. Press Ctrl + Shift + R once.
+
+- **Teachers:** a **Move** button beside each student on the Students tab, when the course has more than one section
+  (`faculty-sections.js`). Only between their own sections. It also works when joining is closed.
+- **Admin:** Edit user shows a student's **Classes** and can move them to any section, also another teacher's
+  (`admin-live.js`).
+- The server checks both sections, keeps a student in one section per course, and writes each move to the audit log
+  (`move` and `student` in `api/sections.php`).
+
 ## Dec 31, 2026: Google sign-in setup
 
 No code or database change.

@@ -6,7 +6,8 @@ For the details of each change (files, setup steps), see `CHANGES.md`. For every
 Last updated: **Dec 31, 2026**
 
 **Where we stopped (Dec 31):** teachers create their own courses, with course details. "Continue with Google" works on the
-server PC. Next: link each **section** to its own Classroom class. The paper is at Chapter 1, so no
+server PC. Students can be moved between sections. Next: teachers review the AI-made quizzes. Linking each section to its
+own Classroom class comes last (decided Dec 31). The paper is at Chapter 1, so no
 user tests yet.
 
 ## Road to a finished system (checklist made Dec 2)
@@ -19,9 +20,9 @@ nothing faked or missing. The demo already works; this list is what real use nee
 - [x] **Sections** (done Dec 17). Decided: a course = one teacher's modules; its sections (3A, 3B…) share them. Another
   teacher of the same subject gets their own course.
 - [x] **Enrollment with join codes** (done Dec 17). Students see only the courses they are in; year level never decides it.
-- [ ] **Move a student between sections:** admin any, teachers within their own sections, each move in the audit log. Now a
-  teacher removes the student, who joins again with the other code.
-- [ ] **Classroom per section:** now one Classroom class per course. Link each section to its own class and fill its list.
+- [x] **Move a student between sections** (done Dec 31): admin any, teachers within their own sections, each move in the
+  audit log.
+- [ ] **Classroom per section (do this last, decided Dec 31):** now one Classroom class per course. Link each section to its own class and fill its list.
 - [x] **Teachers create their own courses, with course details** (done Dec 31): subject code, program, year level, semester,
   school year. Two teachers of one subject each get their own course (ids `it-313`, `it-313-2`).
 - [ ] Fill in the details of the 7 courses from before this (subject code and semester are still blank).
@@ -132,6 +133,8 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
   every course. Tested on a separate copy: 21 of 21 checks (teacher and admin forms, who may edit or delete, joining).
 - **"Continue with Google" works:** one address was missing in Google Cloud. Confirmed with a real BISU account; with a
   stand-in for Google, all 10 outcomes work (student, teacher, new student, Gmail, disabled account, cancelled...).
+- **Move a student to another section:** teachers with **Move** on the Students tab, the admin in Edit user → Classes.
+  Tested on a separate copy: 19 of 19 checks (who may move whom, both pages, audit log).
 - **For the paper:** flowcharts (`docs/flowcharts/`), Gantt chart (`docs/gantt/`); a progress video script.
 - **Status check:** `/preflight` ready (only warning: IT 313 placeholders), `/ui-check` 0 failed and 0 errors.
 
@@ -245,4 +248,4 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 
 ## Not committed yet
 
-As of Dec 31: only the updated notes (PROGRESS.md, CHANGES.md, README.md, .env.example).
+As of Dec 31: moving students between sections, and the updated notes and setup steps.

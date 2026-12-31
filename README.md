@@ -199,7 +199,8 @@ Google* on the login page also works for any existing account when there's inter
 never decide it, so irregular students and mixed GE classes work. There are two ways in:
 
 - **Join code.** In a course's **Students** tab the teacher adds a section (like BSIT 3A) and shares its 6-character
-  code. The student taps *Join a class* and types it. The teacher can close joining, make a new code, or remove a student.
+  code. The student taps *Join a class* and types it. The teacher can close joining, make a new code, or
+  move a student to another section or remove them.
 - **Classroom class list.** When a course is linked to Classroom, each sync also reads the class list, and the students on
   it see the course without a code.
 

@@ -6,7 +6,9 @@
 if (!window.LL_DEMO) {
   var SEC_ERR = {
     name_taken: "This course already has a section with that name.",
-    bad_name: "Enter a section name, up to 40 characters."
+    bad_name: "Enter a section name, up to 40 characters.",
+    not_in_section: "This student is no longer in that section. Reload the page to see the latest list.",
+    not_found: "That section no longer exists. Reload the page to see the latest list."
   };
   function secErr(e) { return SEC_ERR[e && e.error] || "That didn’t work. Check your connection, then try again."; }
   function secFail(e) { toast(secErr(e)); }
@@ -51,7 +53,8 @@ if (!window.LL_DEMO) {
         '" role="switch" aria-checked="' + s.open + '" aria-label="Let students join ' + EA(s.name) + '" onclick="secOpen(' + s.id + ')"></button></div>' +
         '<div class="mh">' + n + " student" + (n === 1 ? "" : "s") + "</div>" + (n ? s.students.map(function (x) {
           return '<div class="row"><span style="flex:1;min-width:0"><b>' + E(x.name) + '</b><div class="sm">' +
-            [x.student_id, x.program, x.year_level].filter(Boolean).map(E).join(" · ") + '</div></span><button class="g dng" aria-label="Remove ' + EA(x.name) + '" title="Remove" onclick="secRemM(' + s.id + "," + x.id + ')">' + ic("x", 16) + "</button></div>";
+            [x.student_id, x.program, x.year_level].filter(Boolean).map(E).join(" · ") + '</div></span>' +
+            (c.secs.length > 1 ? '<button aria-label="Move ' + EA(x.name) + ' to another section" onclick="secMoveM(' + s.id + "," + x.id + ')">Move</button>' : "") + '<button class="g dng" aria-label="Remove ' + EA(x.name) + '" title="Remove" onclick="secRemM(' + s.id + "," + x.id + ')">' + ic("x", 16) + "</button></div>";
         }).join("") : '<p class="sm" style="margin:4px 0 0">No one yet. Share the code with your class.</p>') + "</div>";
     }).join("");
   };
@@ -84,6 +87,18 @@ if (!window.LL_DEMO) {
     var s = secById(id);
     secAsk("Make a new code?", "The code <b>" + E(s.join_code) + "</b> will stop working. Students already in <b>" + E(s.name) + "</b> stay in.", "Make new code",
       "secPost('new_code',{section_id:" + (+id) + "},'New code ready').catch(secFail)");
+  }
+  function secMoveM(id, uid) {
+    var s = secById(id), x = s.students.filter(function (y) { return +y.id === uid; })[0];
+    openM(mhead("Move to another section", '<div class="sm"><b>' + E(x.name) + "</b> is in " + E(s.name) + ". They keep this course and their chats.</div>") +
+      '<label class="sm" for="secTo" style="display:block;margin-top:14px">Move to</label><select id="secTo" style="width:100%">' +
+      C().secs.filter(function (y) { return y !== s; }).map(function (y) { return '<option value="' + (+y.id) + '">' + E(y.name) + "</option>"; }).join("") +
+      '</select><p class="er" id="secEr"></p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button onclick="closeM()">Cancel</button><button class="p" onclick="secMove(' + (+id) + "," + (+uid) + ')">Move student</button></div>');
+  }
+  function secMove(id, uid) {
+    var to = +$("secTo").value;
+    secPost("move", { section_id: id, user_id: uid, to_section_id: to }, "Student moved to " + secById(to).name)
+      .catch(function (e) { if ($("secEr")) $("secEr").textContent = secErr(e); else secFail(e); });
   }
   function secRemM(id, uid) {
     var s = secById(id), x = s.students.filter(function (y) { return +y.id === uid; })[0];

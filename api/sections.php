@@ -41,6 +41,13 @@ if ($act === 'list') {
     }
     out(['sections' => $secs, 'on_class_list' => (int)q('SELECT COUNT(*) FROM classroom_roster WHERE course_id = ?', [$cid])->fetchColumn()]);
 }
+// Admin: the classes one student is in, and every section they could be moved to.
+if ($act === 'student') {
+    need('admin');
+    $sql = 'SELECT s.id, s.name, s.course_id, c.name AS course, c.code, f.name AS teacher FROM sections s JOIN courses c ON c.id = s.course_id LEFT JOIN users f ON f.id = c.faculty_id';
+    out(['classes' => q("$sql JOIN enrollments e ON e.section_id = s.id WHERE e.user_id = ? ORDER BY c.name, s.name", [(int)($_GET['user_id'] ?? 0)])->fetchAll(),
+         'sections' => q("$sql ORDER BY c.name, c.id, s.name")->fetchAll()]);
+}
 if ($act === 'add') {
     $cid = $b['course_id'] ?? '';
     if (!can_manage($u, $cid) || !q('SELECT 1 FROM courses WHERE id = ?', [$cid])->fetch()) fail('forbidden', 403);
@@ -73,6 +80,22 @@ if ($act === 'open') {
 if ($act === 'remove_student') {
     $n = q('DELETE FROM enrollments WHERE section_id = ? AND user_id = ?', [$s['id'], (int)($b['user_id'] ?? 0)])->rowCount();
     if ($n) audit($u, "Removed a student from {$s['course']} {$s['name']}");
+    out(['ok' => true]);
+}
+// Move a student to another section. Both sections must be the teacher's own; the admin can use any two.
+// Works when joining is closed too: that only stops new students with the code.
+if ($act === 'move') {
+    $uid = (int)($b['user_id'] ?? 0);
+    $to = q('SELECT s.id, s.name, s.course_id, c.name AS course FROM sections s JOIN courses c ON c.id = s.course_id WHERE s.id = ?', [(int)($b['to_section_id'] ?? 0)])->fetch();
+    if (!$to) fail('not_found', 404);
+    if (!can_manage($u, $to['course_id'])) fail('forbidden', 403);
+    if ($to['id'] === $s['id']) fail('same_section');
+    if (!q('SELECT 1 FROM enrollments WHERE section_id = ? AND user_id = ?', [$s['id'], $uid])->fetch()) fail('not_in_section', 409);   // an old page
+    // one section per course: they may already be in another section of the course they are moving to
+    if (q('SELECT 1 FROM enrollments e JOIN sections x ON x.id = e.section_id WHERE e.user_id = ? AND x.course_id = ? AND x.id <> ?', [$uid, $to['course_id'], $s['id']])->fetch()) fail('already_in_course', 409);
+    if (!q('UPDATE enrollments SET section_id = ? WHERE section_id = ? AND user_id = ?', [$to['id'], $s['id'], $uid])->rowCount()) fail('not_in_section', 409);
+    $who = q('SELECT name FROM users WHERE id = ?', [$uid])->fetchColumn();
+    audit($u, "Moved $who from {$s['course']} {$s['name']} to " . ($to['course_id'] === $s['course_id'] ? '' : "{$to['course']} ") . $to['name']);
     out(['ok' => true]);
 }
 if ($act === 'delete') {

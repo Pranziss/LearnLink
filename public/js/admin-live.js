@@ -5,7 +5,7 @@
        AI settings are saved through api/settings.php and used by the server for every student's answer.
        Courses have a subject code, program, year level (a label only), semester and school year.
        Not in the database yet (hidden on the live page): archiving. Sections are made by teachers
-       (faculty-sections.js); here only their number is shown.
+       (faculty-sections.js); here their number is shown, and Edit user can move a student to another section.
        ========================================================================== */
 S.live = false;
 var OV = null, ACR7 = [], ACR30 = [];
@@ -163,7 +163,48 @@ editU = function (id) {
   d.innerHTML = '<div class="mh">Password</div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="sm">Forgot their password? Give them a new temporary one. Their old password stops working.</div>' +
     '<button style="flex-shrink:0" onclick="resetPw(' + id + ')">Reset password</button></div>';
   me.parentNode.insertBefore(d, me);
+  if (U.filter(function (x) { return x.id === id; })[0].r !== "Student") return;
+  var k = document.createElement("div");
+  k.id = "u_cls";
+  me.parentNode.insertBefore(k, d);
+  loadClasses(id);
 };
+// Edit user, students: the classes they are in, each with a "Move to" list of every section.
+function loadClasses(id) {
+  var box = $("u_cls"), head = '<div class="mh">Classes</div>';
+  box.innerHTML = head + '<p class="sm" style="margin:0">Loading…</p>';
+  aapi("sections?action=student&user_id=" + id).then(function (j) {
+    var inCourse = {};
+    j.classes.forEach(function (c) { inCourse[c.course_id] = 1; });
+    var label = function (x) { return (x.code ? x.code + " " : "") + x.course + (x.teacher ? " · " + x.teacher : ""); };
+    box.innerHTML = head + (j.classes.map(function (c) {
+      // sections of this course first, then courses the student is not in yet
+      var g = {}, order = [c.course_id];
+      j.sections.forEach(function (s) {
+        if (+s.id === +c.id || (s.course_id !== c.course_id && inCourse[s.course_id])) return;
+        (g[s.course_id] = g[s.course_id] || []).push(s);
+        if (order.indexOf(s.course_id) < 0) order.push(s.course_id);
+      });
+      var o = order.filter(function (k) { return g[k]; }).map(function (k) {
+        return '<optgroup label="' + EA(label(g[k][0])) + '">' + g[k].map(function (s) { return '<option value="' + (+s.id) + '">' + E(s.name) + "</option>"; }).join("") + "</optgroup>";
+      }).join("");
+      return '<div style="padding:6px 0"><b>' + E(c.name) + '</b> <span class="sm">' + E(label(c)) + "</span>" + (o ? '<div style="display:flex;gap:8px;margin-top:4px"><select id="mv' + (+c.id) +
+        '" aria-label="Move from ' + EA(c.name) + ' to" style="flex:1;min-width:0"><option value="">Move to…</option>' + o + '</select><button onclick="moveStu(' + id + "," + (+c.id) + ')">Move</button></div>' : "") + "</div>";
+    }).join("") || '<p class="sm" style="margin:0">Not in any class yet. They join with a section’s code.</p>') + '<p class="er" id="u_clsEr"></p>';
+  }, function () { box.innerHTML = head + '<p class="sm" style="margin:0">Couldn’t load their classes. Close this and try again.</p>'; });
+}
+function moveStu(id, from) {
+  var to = $("mv" + from).value, er = $("u_clsEr");
+  if (!to) { er.textContent = "Choose a section first"; return; }
+  aapi("sections?action=move", { section_id: from, user_id: id, to_section_id: +to }).then(function () {
+    toast("Student moved");
+    if ($("u_cls")) loadClasses(id);
+    return loadAll();
+  }, function (e) {
+    er.textContent = { already_in_course: "They are already in another section of that course.", not_in_section: "They are no longer in that section. Close this and try again.",
+      not_found: "That section no longer exists. Close this and try again." }[e && e.error] || "That didn’t work. Try again.";
+  });
+}
 function resetPw(id) {
   var u = U.filter(function (x) { return x.id === id; })[0];
   openM(mhead("Reset password?") + '<p style="margin:12px 0;line-height:1.6"><b>' + E(u.n) + '</b> (' + E(u.e) + ') will get a new temporary password. Their current password will stop working.</p>' +
