@@ -1,5 +1,13 @@
 # Changes log
 
+## Dec 31, 2026: codes that land in Spam
+
+No database change and no restart.
+
+- The "Forgot password" page now says to check Spam too, like the sign-up page (`login.js`).
+- Emails carry a proper Message-ID with the sender's domain, not a made-up one (`_mail.php`). This may help a little; a
+  new Gmail sender can still land in Spam.
+
 ## Dec 31, 2026: move a student to another section
 
 No database change and no restart. Press Ctrl + Shift + R once.

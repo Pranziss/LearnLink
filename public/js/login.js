@@ -111,7 +111,7 @@ function fpStart() {
 }
 function fpCode(mail) {
   fpCard('<div class="sub" style="text-align:left;background:var(--acb,rgba(0,37,131,.08));border-radius:12px;padding:10px 12px;margin:8px 0 12px;line-height:1.5"><b>If ' + E(FP.em) + ' has an account, a code is ready.</b><br>' +
-    (mail ? "We emailed it to your BISU inbox. No email or no internet? " : "") + 'Ask the admin or your teacher for it, and bring your school ID. It works for 2 hours.</div>' +
+    (mail ? "We emailed it to your BISU inbox. Check Spam too. No email or no internet? " : "") + 'Ask the admin or your teacher for it, and bring your school ID. It works for 2 hours.</div>' +
     '<label for="fc">6-digit code</label><input id="fc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width:100%;letter-spacing:6px;font-size:20px;text-align:center" onkeydown="if(event.key===\'Enter\')fpVerify()">' +
     '<p class="er" id="fer"></p><button class="p" id="fb" style="width:100%" onclick="fpVerify()">Verify</button>' +
     '<p class="sub" style="margin:10px 0 0;font-size:13px"><a href="#" onclick="forgot();return false" style="color:var(--ac)">Use a different email</a> · <a href="#" onclick="fpAgain();return false" style="color:var(--ac)">Ask again</a></p>');

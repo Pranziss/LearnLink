@@ -50,7 +50,7 @@ nothing faked or missing. The demo already works; this list is what real use nee
 - [x] **"Continue with Google" on the server PC** (done Dec 31): real sign-in with a BISU account works.
 - [ ] **"Continue with Google" on phones and other PCs:** needs an https address for the server (see HTTPS below).
 - [ ] **Classroom class list:** the test class has 0 students, so the class list is untested with real students.
-- [ ] **Email (SMTP):** filled in in `.env`; still to check that sign-up and reset codes really arrive by email
+- [x] **Email (SMTP)** (checked Dec 31): reset codes arrive by email, but often in Spam. The pages say to check there
   (they also show for the teacher/admin).
 - [ ] **MySQL root has no password:** set one on the campus server (and `DB_PASS` in `.env`).
 - [ ] **Run on the campus server,** not a laptop: start on boot (Laragon, Ollama, `npm start`), a fixed address

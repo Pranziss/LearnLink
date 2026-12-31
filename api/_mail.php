@@ -31,7 +31,7 @@ function mail_send($to, $subject, $text) {
         $cmd('DATA', 354);
         $body = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $text));
         $msg = 'From: =?UTF-8?B?' . base64_encode($name) . "?= <$from>\r\nTo: <$to>\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n"
-             . 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . '@learnlink>' . "\r\nMIME-Version: 1.0\r\n"
+             . 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . strrchr($from, '@') . '>' . "\r\nMIME-Version: 1.0\r\n"
              . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" . $body . "\r\n.";
         $cmd($msg, 250);
         @fwrite($s, "QUIT\r\n");
