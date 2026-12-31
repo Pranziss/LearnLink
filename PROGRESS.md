@@ -6,8 +6,7 @@ For the details of each change (files, setup steps), see `CHANGES.md`. For every
 Last updated: **Dec 31, 2026**
 
 **Where we stopped (Dec 31):** teachers create their own courses, with course details. "Continue with Google" works on the
-server PC. Students can be moved between sections, and teachers can remove AI-made quiz questions. Next: the faculty view of
-unanswered questions. Linking each section to its own Classroom class comes last (decided Dec 31). The paper is at
+server PC. Students can be moved between sections, and teachers can remove AI-made quiz questions. Linking each section to its own Classroom class comes last (decided Dec 31). The paper is at
 Chapter 1, so no user tests yet.
 
 ## Road to a finished system (checklist made Dec 2)
@@ -30,7 +29,7 @@ nothing faked or missing. The demo already works; this list is what real use nee
   and put them back, not edit them or ask for new ones.
 - [ ] **Teachers go through the quizzes** of the demo courses in Study tools before the demo.
 - [ ] **Scanned PDFs (OCR),** running locally. Now scans are marked failed and can't be used.
-- [ ] **Faculty view of unanswered questions** (asked, but not covered by the modules), so teachers know what to add.
+- Dropped Dec 31: a faculty view of unanswered questions. Teachers hardly use LearnLink; they only post in Classroom.
 - [x] **AI settings saved on the server** (done Dec 2, see B).
 - [ ] **Force a password change on first login** for accounts the admin makes.
 - [ ] **Semesters:** start a new term, archive old courses and chats.
@@ -116,7 +115,6 @@ Pitch: teacher-controlled answers with sources, hosted on campus, no cost. Say "
 
 ### Optional, if there is time
 
-- [ ] Faculty view of **unanswered questions** (what students asked that the modules don't cover).
 - [ ] **Usability test (SUS)** with a few students, and an **accuracy check** of about 30 questions checked by a
   teacher. Both give numbers for the paper. `tools/compare-models.js` already does the asking part.
 - [ ] Tune the relevance gates in `retrieval.js` on real BISU questions.
