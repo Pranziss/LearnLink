@@ -3,10 +3,11 @@
 What is done, what is next, and what is still open. Updated at the end of each work session.
 For the details of each change (files, setup steps), see `CHANGES.md`. For every file, see `FILES.md`.
 
-Last updated: **Dec 17, 2026**
+Last updated: **Dec 31, 2026**
 
-**Where we stopped (Dec 17):** sections and join codes work. Next: link each **section** to its own Classroom class, then
-the admin course details (subject code, program, year, semester). The paper is at Chapter 1, so no user tests yet.
+**Where we stopped (Dec 31):** teachers create their own courses, with course details. "Continue with Google" works on the
+server PC. Next: link each **section** to its own Classroom class. The paper is at Chapter 1, so no
+user tests yet.
 
 ## Road to a finished system (checklist made Dec 2)
 
@@ -21,8 +22,9 @@ nothing faked or missing. The demo already works; this list is what real use nee
 - [ ] **Move a student between sections:** admin any, teachers within their own sections, each move in the audit log. Now a
   teacher removes the student, who joins again with the other code.
 - [ ] **Classroom per section:** now one Classroom class per course. Link each section to its own class and fill its list.
-- [ ] **Admin course details:** subject code, program, year, semester. Two courses can't have the same name yet
-  (the course id is made from the name), which two teachers of one subject will need.
+- [x] **Teachers create their own courses, with course details** (done Dec 31): subject code, program, year level, semester,
+  school year. Two teachers of one subject each get their own course (ids `it-313`, `it-313-2`).
+- [ ] Fill in the details of the 7 courses from before this (subject code and semester are still blank).
 - [ ] **Teacher review of quizzes / summaries / flashcards.** See and remove AI-made questions that are off (see
   "Known limits" below).
 - [ ] **Scanned PDFs (OCR),** running locally. Now scans are marked failed and can't be used.
@@ -44,6 +46,8 @@ nothing faked or missing. The demo already works; this list is what real use nee
 
 ### C. Setup on the real campus server
 - [x] **Google Classroom connected** (Dec 9): keys in `.env`, one test class linked to `javatest`, one file published.
+- [x] **"Continue with Google" on the server PC** (done Dec 31): real sign-in with a BISU account works.
+- [ ] **"Continue with Google" on phones and other PCs:** needs an https address for the server (see HTTPS below).
 - [ ] **Classroom class list:** the test class has 0 students, so the class list is untested with real students.
 - [ ] **Email (SMTP):** filled in in `.env`; still to check that sign-up and reset codes really arrive by email
   (they also show for the teacher/admin).
@@ -122,6 +126,14 @@ The old "later" list (sections, semesters, AI settings on the server, first-logi
 speed meter) moved into "Road to a finished system" above: all of it is needed for a finished system.
 
 ## Done
+
+### Dec 31, 2026
+- **Teachers create their own courses** like Google Classroom classes, with course details; the admin can still manage
+  every course. Tested on a separate copy: 21 of 21 checks (teacher and admin forms, who may edit or delete, joining).
+- **"Continue with Google" works:** one address was missing in Google Cloud. Confirmed with a real BISU account; with a
+  stand-in for Google, all 10 outcomes work (student, teacher, new student, Gmail, disabled account, cancelled...).
+- **For the paper:** flowcharts (`docs/flowcharts/`), Gantt chart (`docs/gantt/`); a progress video script.
+- **Status check:** `/preflight` ready (only warning: IT 313 placeholders), `/ui-check` 0 failed and 0 errors.
 
 ### Dec 17, 2026
 - **Sections and join codes** (see `CHANGES.md`). Checked on a separate copy: 33 of 33 access checks, `/ui-check` 0 failed and
@@ -233,4 +245,4 @@ speed meter) moved into "Road to a finished system" above: all of it is needed f
 
 ## Not committed yet
 
-As of Dec 17: everything from that day (search recovery, answer test, sections and join codes).
+As of Dec 31: only the updated notes (PROGRESS.md, CHANGES.md, README.md, .env.example).

@@ -1,5 +1,26 @@
 # Changes log
 
+## Dec 31, 2026: Google sign-in setup
+
+No code or database change.
+
+- **"Continue with Google" failed with "redirect_uri_mismatch":** the button shares the Classroom client but returns to a
+  second address, `/oauth/signin`, which was never added in Google Cloud. The setup steps didn't mention it; now they do
+  (`README.md`, `.env.example`).
+
+## Dec 21 to 31, 2026: teachers create their own courses
+
+**Database change:** new columns in `courses` (code, program, year level, semester, school year). Run
+`php database/setup.php` once (safe to run again), then press Ctrl + Shift + R once.
+
+- **Any teacher can create a course** and becomes its instructor, like a Google Classroom class (`api/courses.php`,
+  `faculty.js`). They edit and delete only their own, and can delete one only while no student is in it. The admin can
+  still create, edit, reassign and delete every course.
+- **Course details form** (new `course-form.js`), shared by the faculty and admin pages. It suggests subject codes already
+  in use, so one subject keeps one code and name. Year level is only a label; it never decides who sees a course.
+- **Course ids come from the subject code** (`it-313`, then `it-313-2`), so two teachers can each have an IT 313.
+- **For the paper:** `tools/flowcharts.mjs`, `tools/gantt.mjs` and their pictures in `docs/`; `tools/showcase-progress.mjs`.
+
 ## Dec 17, 2026: sections and join codes
 
 **Database change:** new `sections` and `enrollments` tables. Run `php database/setup.php` once (safe to run again),

@@ -158,7 +158,8 @@ read**, so only what teachers deliberately share as learning material reaches th
    otherwise **External**, leave it in **Testing**, and add each teacher's email as a test user (up to 100).
    In Testing, Google ends the sign-in after 7 days, so teachers reconnect weekly (the Classroom tab says when).
 4. **Clients → Create client → Web application.** Under *Authorized redirect URIs* add exactly
-   `http://localhost:3000/oauth/google`.
+   `http://localhost:3000/oauth/google`. If "Continue with Google" will use this client too (no separate one, see
+   below), also add `http://localhost:3000/oauth/signin`.
 5. Put the client ID and secret in `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), run
    `php database/setup.php` once, and restart `npm start`.
 6. Reading Drive files uses a "restricted" Google permission. If BISU's Google Workspace admin blocks unknown apps,
@@ -219,6 +220,10 @@ admin itself.
    for `localhost`, and refuses bare IP addresses. BISU IT has to point that name at the campus server (it can stay
    reachable from campus only) and give it an https certificate.
 3. Put the values in `.env`: `GOOGLE_SIGNIN_CLIENT_ID`, `GOOGLE_SIGNIN_CLIENT_SECRET`, `GOOGLE_SIGNIN_REDIRECT_URI`.
+
+**Quick version for the server PC or a demo:** leave the two `GOOGLE_SIGNIN_CLIENT_` values empty, so the Classroom client is
+used, and add `http://localhost:3000/oauth/signin` to that client's redirect URIs. While that project is in Testing, only
+its test users can sign in. "Error 400: redirect_uri_mismatch" means this address is missing or not exactly the same.
 
 Until that https address exists, the Google button only appears on the server PC itself (`http://localhost:3000`).
 Everyone else sees the code option, which works with no internet at all.
