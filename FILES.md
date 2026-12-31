@@ -23,6 +23,9 @@ LearnLink has two halves:
 | `tools/preflight.js` | Is everything ready to present? Checks settings, Ollama and the models (and loads the model), the server and that it runs the current code, PHP/MySQL, search, the made quizzes, placeholder modules, and prints the address for phones. |
 | `tools/showcase-video.mjs` | Records a ~1 minute promo video of the real system (student, faculty, admin) in a headless Chrome: animated intro, section cards, camera zooms, titles, outro and background music, 1080p: `logs/showcase/learnlink-showcase.mp4`. Takes the three accounts as `email:password` arguments; needs the server, Laragon, Ollama and ffmpeg (music downloaded once to `logs/showcase/music.mp3`). |
 | `tools/showcase-simple.mjs` | The plain version: a ~50 s screen recording of the real system with captions and a title / end card, no music (720p): `logs/showcase/learnlink-showcase-simple.mp4`. Same arguments as `showcase-video.mjs`. |
+| `tools/showcase-progress.mjs` | Progress video (~1.5 min, 720p, no music): where the project stands (done / next), the student, faculty and admin features as they are now (join codes, sections, course details), and how an answer is made: `logs/showcase/learnlink-progress.mp4`. Logs in by writing PHP session files (`--student/--faculty/--admin <user id>`, `--join CODE`), so it runs only on the Laragon machine; deletes the course it creates. |
+| `tools/flowcharts.mjs` | Flowcharts for the paper (log in / sign up, student, answering a question, faculty, faculty course, admin), in the classic black-and-white flowchart style: `docs/flowcharts/*.svg` + `.png` (2x, for Word). Shapes are placed by hand in the script; edit and rerun `node tools/flowcharts.mjs`. |
+| `tools/gantt.mjs` | Gantt chart for the paper: the five Research Procedure phases, Aug 2026 - Oct 2027, in the black-and-white table style: `docs/gantt/gantt.png` (landscape) and `gantt-page.png` (turned for a portrait page). Edit the `ROWS` list (month 1 = Aug 2026) and rerun `node tools/gantt.mjs`. |
 | `tools/showcase-stage.html` | The scene the showcase video is filmed on (background, browser window around the app, camera, titles, intro/outro). Served by `showcase-video.mjs` at `/__showcase`; not part of the app. |
 | `tools/ui-check.mjs` | Clicks through the student app in a headless Chrome (fake data, no login needed) at phone and desktop size, light and dark: screenshots in `logs/ui-check/`, page errors, and what changed since the last run. |
 | `tools/compare-models.js` | Compares language models on the real retrieval and prompts (17 questions, private server copy on port 3199). Writes `logs/model-compare/`. See README, "Choosing the model". |
@@ -51,7 +54,7 @@ Files starting with `_` are helpers loaded by the others. `api/.htaccess` blocks
 | `_google.php` | Google OAuth sign-in, reading Classroom posts, class lists and Drive files, turning attachments into drafts. Also "Continue with Google" for login. |
 | `_mail.php` | Minimal SMTP client for emailing sign-up and password-reset codes (works with a Gmail App Password). |
 | `auth.php` | Accounts: login (password or Google), two-step student sign-up with codes, forgot / change / admin-reset password, logout, `me`. Admin: list, create, edit, disable users; audit log. |
-| `courses.php` | Courses and their modules: list (filtered by role and class list), create, rename, delete, assign instructor, publish modules. |
+| `courses.php` | Courses and their modules: list (filtered by role and class list), create (teachers their own, like Classroom classes; admin any), edit details, delete, subject codes in use, assign instructor (admin), publish modules. |
 | `sections.php` | Sections of a course: list with students, add, rename, delete, join code, open / close joining, remove a student; students join with a code. |
 | `_sections.php` | Makes join codes (used by `sections.php` and `database/setup.php`). |
 | `materials.php` | Teacher file uploads: saves the original in `storage/uploads/`, stores the extracted text, rebuilds `modules/`. |
@@ -120,6 +123,7 @@ starting content imported by `setup.php`. Each course is a folder of numbered ma
 | `js/ui-kit.js` | Shared by the student, faculty and admin apps: line icons (`ic()`), the robot logo, course colours and icons, avatars. Loaded before each app's own scripts. |
 | `js/faculty.js` | Faculty app: courses, modules and uploads, Insights charts, home page. Shows sample data only when opened without the server. |
 | `js/faculty-sections.js` | Students tab: sections, join codes and the students in them. |
+| `js/course-form.js` | The course details form (subject code with suggestions of codes in use, name, college, program, year level, semester, school year), shared by the faculty page (New course, Course details) and the admin page. |
 | `js/faculty-classroom.js` | Faculty "Classroom" tab: connect Google, link a class, review and publish drafts, sync history. |
 | `js/faculty-settings.js` | Faculty Settings page: photo, profile, appearance, password, log out. |
 | `js/account.js` | Change-password pop-up and its error messages, used by the faculty settings. |

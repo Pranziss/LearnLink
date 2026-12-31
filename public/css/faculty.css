@@ -1027,3 +1027,21 @@ button.chip {
     transition: none !important;
   }
 }
+
+/* Course details button in the course banner (teachers edit their own course); icon only on phones */
+.cb-edit {
+  margin-left: auto;
+  align-self: flex-start;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .cb-edit span {
+    display: none;
+  }
+}

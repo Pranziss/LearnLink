@@ -23,6 +23,11 @@ CREATE TABLE IF NOT EXISTS courses (
   id         VARCHAR(60) PRIMARY KEY,
   name       VARCHAR(120) NOT NULL,
   college    VARCHAR(40)  NOT NULL DEFAULT '',
+  code       VARCHAR(20)  NOT NULL DEFAULT '',   -- subject code, e.g. IT 313. Not unique: two teachers of one subject each get a course
+  program    VARCHAR(120) NOT NULL DEFAULT '',   -- '' = all programs (GE subjects)
+  year_level TINYINT UNSIGNED NULL,              -- for display only: who sees a course is decided by sections, never by year level
+  semester   VARCHAR(20)  NOT NULL DEFAULT '',   -- 1st Semester | 2nd Semester | Summer
+  school_year VARCHAR(9)  NOT NULL DEFAULT '',   -- 2026-2027
   faculty_id INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (faculty_id) REFERENCES users(id) ON DELETE SET NULL

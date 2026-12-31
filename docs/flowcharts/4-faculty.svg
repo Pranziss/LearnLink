@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<title>Faculty Flowchart</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+<style>ellipse,rect,polygon,path,circle{fill:#fff;stroke:#000;stroke-width:1.6}.ln{fill:none;stroke:#000;stroke-width:1.3}text{fill:#000}</style></defs>
+<rect width="100%" height="100%" style="fill:#fff;stroke:none"/>
+<polygon points="32,50 72,50 88,70 72,90 32,90"/>
+<text x="56" y="70" text-anchor="middle" dominant-baseline="middle">B</text>
+<polygon points="188,18 410,18 392,122 170,122"/>
+<text x="196" y="36" dominant-baseline="middle">Choice</text><text x="210" y="53" dominant-baseline="middle">1. New course</text><text x="210" y="70" dominant-baseline="middle">2. Open a course</text><text x="210" y="87" dominant-baseline="middle">3. Insights (all courses)</text><text x="210" y="104" dominant-baseline="middle">4. Settings</text>
+<polyline class="ln" points="88,70 179,70" marker-end="url(#ar)"/>
+<polygon points="120,197 175,235 120,273 65,235"/>
+<text x="120" y="227" text-anchor="middle" dominant-baseline="middle">If</text><text x="120" y="243" text-anchor="middle" dominant-baseline="middle">choice==1</text>
+<polygon points="340,197 395,235 340,273 285,235"/>
+<text x="340" y="227" text-anchor="middle" dominant-baseline="middle">If</text><text x="340" y="243" text-anchor="middle" dominant-baseline="middle">choice==2</text>
+<polygon points="560,197 615,235 560,273 505,235"/>
+<text x="560" y="227" text-anchor="middle" dominant-baseline="middle">If</text><text x="560" y="243" text-anchor="middle" dominant-baseline="middle">choice==3</text>
+<polygon points="760,197 815,235 760,273 705,235"/>
+<text x="760" y="227" text-anchor="middle" dominant-baseline="middle">If</text><text x="760" y="243" text-anchor="middle" dominant-baseline="middle">choice==4</text>
+<polyline class="ln" points="290,122 290,160 120,160 120,197" marker-end="url(#ar)"/>
+<polyline class="ln" points="175,235 285,235" marker-end="url(#ar)"/>
+<text x="185" y="228" font-size="12">N</text>
+<polyline class="ln" points="395,235 505,235" marker-end="url(#ar)"/>
+<text x="405" y="228" font-size="12">N</text>
+<polyline class="ln" points="615,235 705,235" marker-end="url(#ar)"/>
+<text x="625" y="228" font-size="12">N</text>
+<ellipse cx="905" cy="235" rx="45" ry="20"/>
+<text x="905" y="235" text-anchor="middle" dominant-baseline="middle">End</text>
+<polyline class="ln" points="815,235 860,235" marker-end="url(#ar)"/>
+<text x="825" y="228" font-size="12">N</text>
+<rect x="25" y="306" width="190" height="78"/>
+<text x="120" y="321" text-anchor="middle" dominant-baseline="middle">Input subject code, name,</text><text x="120" y="337" text-anchor="middle" dominant-baseline="middle">college, program, year</text><text x="120" y="353" text-anchor="middle" dominant-baseline="middle">level, semester and</text><text x="120" y="369" text-anchor="middle" dominant-baseline="middle">school year</text>
+<polyline class="ln" points="120,273 120,306" marker-end="url(#ar)"/>
+<text x="128" y="287" font-size="12">Y</text>
+<polygon points="120,418 185,460 120,502 55,460"/>
+<text x="120" y="444" text-anchor="middle" dominant-baseline="middle">If</text><text x="120" y="460" text-anchor="middle" dominant-baseline="middle">Details</text><text x="120" y="476" text-anchor="middle" dominant-baseline="middle">complete?</text>
+<polyline class="ln" points="120,384 120,418" marker-end="url(#ar)"/>
+<rect x="240" y="437" width="120" height="46"/>
+<text x="300" y="452" text-anchor="middle" dominant-baseline="middle">Show what is</text><text x="300" y="468" text-anchor="middle" dominant-baseline="middle">missing</text>
+<polyline class="ln" points="185,460 240,460" marker-end="url(#ar)"/>
+<text x="195" y="453" font-size="12">N</text>
+<polyline class="ln" points="300,437 300,345 215,345" marker-end="url(#ar)"/>
+<rect x="25" y="539" width="190" height="62"/>
+<text x="120" y="554" text-anchor="middle" dominant-baseline="middle">Create the course; the</text><text x="120" y="570" text-anchor="middle" dominant-baseline="middle">teacher becomes its</text><text x="120" y="586" text-anchor="middle" dominant-baseline="middle">instructor</text>
+<polyline class="ln" points="120,502 120,539" marker-end="url(#ar)"/>
+<text x="128" y="516" font-size="12">Y</text>
+<path d="M65,642 a55,8 0 0 1 110,0 v36 a55,8 0 0 1 -110,0 z M65,642 a55,8 0 0 0 110,0"/>
+<text x="120" y="664" text-anchor="middle" dominant-baseline="middle">Database</text>
+<polyline class="ln" points="120,601 120,634" marker-end="url(#ar)"/>
+<polygon points="320,315 360,315 360,343 340,355 320,343"/>
+<text x="340" y="332" text-anchor="middle" dominant-baseline="middle">B2</text>
+<polyline class="ln" points="340,273 340,315" marker-end="url(#ar)"/>
+<text x="348" y="287" font-size="12">Y</text>
+<path d="M465,345 L481,314 H639 Q663,345 639,376 H481 Z"/>
+<text x="562" y="329" text-anchor="middle" dominant-baseline="middle">Questions per day, top</text><text x="562" y="345" text-anchor="middle" dominant-baseline="middle">topics, content gaps</text><text x="562" y="361" text-anchor="middle" dominant-baseline="middle">and ratings</text>
+<polyline class="ln" points="560,273 560,314" marker-end="url(#ar)"/>
+<text x="568" y="287" font-size="12">Y</text>
+<rect x="680" y="314" width="160" height="62"/>
+<text x="760" y="329" text-anchor="middle" dominant-baseline="middle">Profile, photo,</text><text x="760" y="345" text-anchor="middle" dominant-baseline="middle">appearance and</text><text x="760" y="361" text-anchor="middle" dominant-baseline="middle">password</text>
+<polyline class="ln" points="760,273 760,314" marker-end="url(#ar)"/>
+<text x="768" y="287" font-size="12">Y</text>
+</svg>

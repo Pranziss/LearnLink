@@ -25,6 +25,16 @@ $sql = preg_replace('/--[^\n]*/', '', file_get_contents(__DIR__ . '/schema.sql')
 foreach (array_filter(array_map('trim', explode(';', $sql))) as $st) db()->exec($st);
 echo "Database '$name' ready.\n";
 
+// 1b. columns added after the first release (CREATE TABLE IF NOT EXISTS does not add them to an existing table)
+$cols = q('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = "courses"')->fetchAll(PDO::FETCH_COLUMN);
+foreach ([
+    'code'        => "VARCHAR(20) NOT NULL DEFAULT '' AFTER college",
+    'program'     => "VARCHAR(120) NOT NULL DEFAULT '' AFTER code",
+    'year_level'  => "TINYINT UNSIGNED NULL AFTER program",
+    'semester'    => "VARCHAR(20) NOT NULL DEFAULT '' AFTER year_level",
+    'school_year' => "VARCHAR(9) NOT NULL DEFAULT '' AFTER semester",
+] as $col => $def) if (!in_array($col, $cols, true)) { db()->exec("ALTER TABLE courses ADD COLUMN $col $def"); echo "Added courses.$col\n"; }
+
 // 2. demo accounts (only when there are no users yet). Passwords are random and shown once.
 $made = [];
 if (!q('SELECT COUNT(*) FROM users')->fetchColumn()) {

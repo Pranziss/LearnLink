@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="894" viewBox="0 0 1240 894" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<title>LearnLink Gantt Chart</title><style>line{stroke:#000;stroke-width:0.8}text{fill:#000}</style>
+<rect x="0" y="0" width="1240" height="894" style="fill:#fff;stroke:none"/>
+<text x="170" y="27" text-anchor="middle" dominant-baseline="middle" font-weight="bold">ACTIVITIES</text>
+<text x="370" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">August</text>
+<text x="370" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2026</text>
+<text x="430" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">September</text>
+<text x="430" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2026</text>
+<text x="490" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">October</text>
+<text x="490" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2026</text>
+<text x="550" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">November</text>
+<text x="550" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2026</text>
+<text x="610" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">December</text>
+<text x="610" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2026</text>
+<text x="670" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">January</text>
+<text x="670" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="730" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">February</text>
+<text x="730" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="790" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">March</text>
+<text x="790" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="850" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">April</text>
+<text x="850" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="910" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">May</text>
+<text x="910" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="970" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">June</text>
+<text x="970" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="1030" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">July</text>
+<text x="1030" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="1090" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">August</text>
+<text x="1090" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="1150" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">September</text>
+<text x="1150" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="1210" y="19" text-anchor="middle" dominant-baseline="middle" font-size="11.5">October</text>
+<text x="1210" y="37" text-anchor="middle" dominant-baseline="middle" font-size="11.5">2027</text>
+<text x="170" y="68" text-anchor="middle" dominant-baseline="middle" font-weight="bold">1. Planning</text>
+<text x="8" y="96" dominant-baseline="middle">Choosing the topic and problem</text>
+<rect x="340" y="85" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="124" dominant-baseline="middle">Initial talks with students and faculty</text>
+<rect x="340" y="113" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="152" dominant-baseline="middle">Identifying resources (server, GPU, Classroom API)</text>
+<rect x="400" y="141" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="170" y="180" text-anchor="middle" dominant-baseline="middle" font-weight="bold">2. Analysis</text>
+<text x="8" y="208" dominant-baseline="middle">Interviews and document analysis</text>
+<rect x="400" y="197" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="236" dominant-baseline="middle">Defining the system requirements</text>
+<rect x="460" y="225" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="264" dominant-baseline="middle">Setting the evaluation criteria</text>
+<rect x="460" y="253" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="292" dominant-baseline="middle">Writing Chapter 1</text>
+<rect x="460" y="281" width="180" height="22" style="fill:#000;stroke:none"/>
+<text x="170" y="320" text-anchor="middle" dominant-baseline="middle" font-weight="bold">3. Design</text>
+<text x="8" y="348" dominant-baseline="middle">System architecture and hybrid retrieval</text>
+<rect x="460" y="337" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="376" dominant-baseline="middle">Database design</text>
+<rect x="520" y="365" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="404" dominant-baseline="middle">Interface design (student, faculty, admin)</text>
+<rect x="520" y="393" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="432" dominant-baseline="middle">System flowcharts</text>
+<rect x="580" y="421" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="170" y="460" text-anchor="middle" dominant-baseline="middle" font-weight="bold">4. Development and Testing</text>
+<text x="8" y="488" dominant-baseline="middle">Student app and AI answers</text>
+<rect x="520" y="477" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="516" dominant-baseline="middle">Faculty and admin apps</text>
+<rect x="520" y="505" width="180" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="544" dominant-baseline="middle">Courses, sections and join codes</text>
+<rect x="580" y="533" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="572" dominant-baseline="middle">Google Classroom synchronization</text>
+<rect x="580" y="561" width="180" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="600" dominant-baseline="middle">Remaining features (scanned PDFs, semesters)</text>
+<rect x="640" y="589" width="180" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="628" dominant-baseline="middle">Setup on the campus server</text>
+<rect x="760" y="617" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="656" dominant-baseline="middle">Functional testing and accuracy evaluation</text>
+<rect x="760" y="645" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="684" dominant-baseline="middle">Pilot use with selected classes</text>
+<rect x="820" y="673" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="712" dominant-baseline="middle">Fixes from the pilot</text>
+<rect x="940" y="701" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="170" y="740" text-anchor="middle" dominant-baseline="middle" font-weight="bold">5. Documentation</text>
+<text x="8" y="768" dominant-baseline="middle">Analysis of the evaluation results</text>
+<rect x="940" y="757" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="796" dominant-baseline="middle">Writing Chapters 2 to 5</text>
+<rect x="940" y="785" width="180" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="824" dominant-baseline="middle">User guides for students and faculty</text>
+<rect x="1000" y="813" width="120" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="852" dominant-baseline="middle">Final defense</text>
+<rect x="1120" y="841" width="60" height="22" style="fill:#000;stroke:none"/>
+<text x="8" y="880" dominant-baseline="middle">Revisions and final paper</text>
+<rect x="1120" y="869" width="120" height="22" style="fill:#000;stroke:none"/>
+<line x1="0" x2="1240" y1="54" y2="54"/>
+<line x1="0" x2="1240" y1="82" y2="82"/>
+<line x1="0" x2="1240" y1="110" y2="110"/>
+<line x1="0" x2="1240" y1="138" y2="138"/>
+<line x1="0" x2="1240" y1="166" y2="166"/>
+<line x1="0" x2="1240" y1="194" y2="194"/>
+<line x1="0" x2="1240" y1="222" y2="222"/>
+<line x1="0" x2="1240" y1="250" y2="250"/>
+<line x1="0" x2="1240" y1="278" y2="278"/>
+<line x1="0" x2="1240" y1="306" y2="306"/>
+<line x1="0" x2="1240" y1="334" y2="334"/>
+<line x1="0" x2="1240" y1="362" y2="362"/>
+<line x1="0" x2="1240" y1="390" y2="390"/>
+<line x1="0" x2="1240" y1="418" y2="418"/>
+<line x1="0" x2="1240" y1="446" y2="446"/>
+<line x1="0" x2="1240" y1="474" y2="474"/>
+<line x1="0" x2="1240" y1="502" y2="502"/>
+<line x1="0" x2="1240" y1="530" y2="530"/>
+<line x1="0" x2="1240" y1="558" y2="558"/>
+<line x1="0" x2="1240" y1="586" y2="586"/>
+<line x1="0" x2="1240" y1="614" y2="614"/>
+<line x1="0" x2="1240" y1="642" y2="642"/>
+<line x1="0" x2="1240" y1="670" y2="670"/>
+<line x1="0" x2="1240" y1="698" y2="698"/>
+<line x1="0" x2="1240" y1="726" y2="726"/>
+<line x1="0" x2="1240" y1="754" y2="754"/>
+<line x1="0" x2="1240" y1="782" y2="782"/>
+<line x1="0" x2="1240" y1="810" y2="810"/>
+<line x1="0" x2="1240" y1="838" y2="838"/>
+<line x1="0" x2="1240" y1="866" y2="866"/>
+<line x1="0" x2="1240" y1="894" y2="894"/>
+<line x1="340" x2="340" y1="0" y2="894"/>
+<line x1="400" x2="400" y1="0" y2="894"/>
+<line x1="460" x2="460" y1="0" y2="894"/>
+<line x1="520" x2="520" y1="0" y2="894"/>
+<line x1="580" x2="580" y1="0" y2="894"/>
+<line x1="640" x2="640" y1="0" y2="894"/>
+<line x1="700" x2="700" y1="0" y2="894"/>
+<line x1="760" x2="760" y1="0" y2="894"/>
+<line x1="820" x2="820" y1="0" y2="894"/>
+<line x1="880" x2="880" y1="0" y2="894"/>
+<line x1="940" x2="940" y1="0" y2="894"/>
+<line x1="1000" x2="1000" y1="0" y2="894"/>
+<line x1="1060" x2="1060" y1="0" y2="894"/>
+<line x1="1120" x2="1120" y1="0" y2="894"/>
+<line x1="1180" x2="1180" y1="0" y2="894"/>
+<line x1="1240" x2="1240" y1="0" y2="894"/>
+<rect x="0.75" y="0.75" width="1238.5" height="892.5" style="fill:none;stroke:#000;stroke-width:1.5"/>
+<line x1="0" x2="1240" y1="54" y2="54" style="stroke-width:1.5"/>
+<line x1="340" x2="340" y1="0" y2="894" style="stroke-width:1.5"/>
+</svg>

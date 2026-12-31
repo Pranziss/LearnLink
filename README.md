@@ -122,8 +122,12 @@ In a course, students select modules (or none for all of them) and tap **Summary
 
 ## Adding courses
 
-The easy way: the admin creates the course on the admin page, and the teacher uploads modules or links a Classroom
-class. Students see it automatically.
+The easy way, like a Google Classroom class: a teacher clicks **New course** on the faculty page (subject code, name,
+college, program, year level, semester, school year) and becomes its instructor. They upload modules or link a
+Classroom class, then add a section and share its join code; students who join see it. While the code is typed, codes
+already in use are suggested, so one subject keeps one code and name; two teachers of the same subject each get their
+own course. A teacher can edit their own courses and delete one no student has joined yet. The admin can also create
+courses, and edit, reassign or delete any course; every change is in the audit log.
 
 By hand (for example for new colleges like CCJ or CTAS):
 1. Make a folder `modules/<course-id>/` with numbered `.md` files (`1-intro.md`, `2-...md`). Start each file with

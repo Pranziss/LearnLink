@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="790" viewBox="0 0 1270 790" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<title>Log in and Sign up Flowchart</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+<style>ellipse,rect,polygon,path,circle{fill:#fff;stroke:#000;stroke-width:1.6}.ln{fill:none;stroke:#000;stroke-width:1.3}text{fill:#000}</style></defs>
+<rect width="100%" height="100%" style="fill:#fff;stroke:none"/>
+<ellipse cx="80" cy="70" rx="50" ry="20"/>
+<text x="80" y="70" text-anchor="middle" dominant-baseline="middle">Start</text>
+<polygon points="173,25 355,25 337,115 155,115"/>
+<text x="181" y="44.5" dominant-baseline="middle">Choice</text><text x="195" y="61.5" dominant-baseline="middle">1. Log in</text><text x="195" y="78.5" dominant-baseline="middle">2. Sign up (student)</text><text x="195" y="95.5" dominant-baseline="middle">3. Forgot password</text>
+<polygon points="440,30 500,70 440,110 380,70"/>
+<text x="440" y="62" text-anchor="middle" dominant-baseline="middle">If</text><text x="440" y="78" text-anchor="middle" dominant-baseline="middle">choice==1</text>
+<polygon points="700,30 760,70 700,110 640,70"/>
+<text x="700" y="62" text-anchor="middle" dominant-baseline="middle">If</text><text x="700" y="78" text-anchor="middle" dominant-baseline="middle">choice==2</text>
+<polygon points="1060,30 1120,70 1060,110 1000,70"/>
+<text x="1060" y="62" text-anchor="middle" dominant-baseline="middle">If</text><text x="1060" y="78" text-anchor="middle" dominant-baseline="middle">choice==3</text>
+<ellipse cx="1210" cy="70" rx="45" ry="20"/>
+<text x="1210" y="70" text-anchor="middle" dominant-baseline="middle">End</text>
+<polyline class="ln" points="130,70 164,70" marker-end="url(#ar)"/>
+<polyline class="ln" points="346,70 380,70" marker-end="url(#ar)"/>
+<polyline class="ln" points="500,70 640,70" marker-end="url(#ar)"/>
+<text x="510" y="63" font-size="12">N</text>
+<polyline class="ln" points="760,70 1000,70" marker-end="url(#ar)"/>
+<text x="770" y="63" font-size="12">N</text>
+<polyline class="ln" points="1120,70 1165,70" marker-end="url(#ar)"/>
+<text x="1130" y="63" font-size="12">N</text>
+<rect x="325" y="156" width="230" height="78"/>
+<text x="440" y="171" text-anchor="middle" dominant-baseline="middle">Choose Student, Faculty or</text><text x="440" y="187" text-anchor="middle" dominant-baseline="middle">Admin; input BISU email and</text><text x="440" y="203" text-anchor="middle" dominant-baseline="middle">password (or Continue with</text><text x="440" y="219" text-anchor="middle" dominant-baseline="middle">Google)</text>
+<polyline class="ln" points="440,110 440,156" marker-end="url(#ar)"/>
+<text x="448" y="124" font-size="12">Y</text>
+<polygon points="440,264 510,310 440,356 370,310"/>
+<text x="440" y="286" text-anchor="middle" dominant-baseline="middle">If</text><text x="440" y="302" text-anchor="middle" dominant-baseline="middle">Account</text><text x="440" y="318" text-anchor="middle" dominant-baseline="middle">correct and</text><text x="440" y="334" text-anchor="middle" dominant-baseline="middle">active?</text>
+<polyline class="ln" points="440,234 440,264" marker-end="url(#ar)"/>
+<rect x="170" y="292" width="120" height="36"/>
+<text x="230" y="310" text-anchor="middle" dominant-baseline="middle">Retry log in</text>
+<polyline class="ln" points="370,310 290,310" marker-end="url(#ar)"/>
+<text x="350" y="303" font-size="12">N</text>
+<polyline class="ln" points="230,292 230,195 325,195" marker-end="url(#ar)"/>
+<polygon points="440,390 505,430 440,470 375,430"/>
+<text x="440" y="422" text-anchor="middle" dominant-baseline="middle">If</text><text x="440" y="438" text-anchor="middle" dominant-baseline="middle">role==Student</text>
+<polygon points="440,500 505,540 440,580 375,540"/>
+<text x="440" y="532" text-anchor="middle" dominant-baseline="middle">If</text><text x="440" y="548" text-anchor="middle" dominant-baseline="middle">role==Faculty</text>
+<polygon points="440,610 505,650 440,690 375,650"/>
+<text x="440" y="642" text-anchor="middle" dominant-baseline="middle">If</text><text x="440" y="658" text-anchor="middle" dominant-baseline="middle">role==Admin</text>
+<polyline class="ln" points="440,356 440,390" marker-end="url(#ar)"/>
+<text x="448" y="370" font-size="12">Y</text>
+<polyline class="ln" points="440,470 440,500" marker-end="url(#ar)"/>
+<text x="448" y="484" font-size="12">N</text>
+<polyline class="ln" points="440,580 440,610" marker-end="url(#ar)"/>
+<text x="448" y="594" font-size="12">N</text>
+<polygon points="232,410 272,410 288,430 272,450 232,450"/>
+<text x="256" y="430" text-anchor="middle" dominant-baseline="middle">A</text>
+<polygon points="232,520 272,520 288,540 272,560 232,560"/>
+<text x="256" y="540" text-anchor="middle" dominant-baseline="middle">B</text>
+<polygon points="232,630 272,630 288,650 272,670 232,670"/>
+<text x="256" y="650" text-anchor="middle" dominant-baseline="middle">C</text>
+<polyline class="ln" points="375,430 288,430" marker-end="url(#ar)"/>
+<text x="355" y="423" font-size="12">Y</text>
+<polyline class="ln" points="375,540 288,540" marker-end="url(#ar)"/>
+<text x="355" y="533" font-size="12">Y</text>
+<polyline class="ln" points="375,650 288,650" marker-end="url(#ar)"/>
+<text x="355" y="643" font-size="12">Y</text>
+<ellipse cx="440" cy="750" rx="50" ry="20"/>
+<text x="440" y="750" text-anchor="middle" dominant-baseline="middle">End</text>
+<polyline class="ln" points="440,690 440,730" marker-end="url(#ar)"/>
+<text x="448" y="704" font-size="12">N</text>
+<rect x="600" y="172" width="200" height="46"/>
+<text x="700" y="187" text-anchor="middle" dominant-baseline="middle">Input BISU email</text><text x="700" y="203" text-anchor="middle" dominant-baseline="middle">(@bisu.edu.ph)</text>
+<polyline class="ln" points="700,110 700,172" marker-end="url(#ar)"/>
+<text x="708" y="124" font-size="12">Y</text>
+<rect x="585" y="239" width="230" height="78"/>
+<text x="700" y="254" text-anchor="middle" dominant-baseline="middle">Prove the email: Continue with</text><text x="700" y="270" text-anchor="middle" dominant-baseline="middle">Google, or a one-time code sent</text><text x="700" y="286" text-anchor="middle" dominant-baseline="middle">by email (also shown to the</text><text x="700" y="302" text-anchor="middle" dominant-baseline="middle">instructor or admin)</text>
+<polyline class="ln" points="700,218 700,239" marker-end="url(#ar)"/>
+<polygon points="700,355 760,395 700,435 640,395"/>
+<text x="700" y="379" text-anchor="middle" dominant-baseline="middle">If</text><text x="700" y="395" text-anchor="middle" dominant-baseline="middle">Email</text><text x="700" y="411" text-anchor="middle" dominant-baseline="middle">proven?</text>
+<polyline class="ln" points="700,317 700,355" marker-end="url(#ar)"/>
+<rect x="830" y="377" width="120" height="36"/>
+<text x="890" y="395" text-anchor="middle" dominant-baseline="middle">Send a new code</text>
+<polyline class="ln" points="760,395 830,395" marker-end="url(#ar)"/>
+<text x="770" y="388" font-size="12">N</text>
+<polyline class="ln" points="890,377 890,278 815,278" marker-end="url(#ar)"/>
+<rect x="590" y="466" width="220" height="78"/>
+<text x="700" y="481" text-anchor="middle" dominant-baseline="middle">Input name, student ID,</text><text x="700" y="497" text-anchor="middle" dominant-baseline="middle">program and password; agree</text><text x="700" y="513" text-anchor="middle" dominant-baseline="middle">to the Terms and Data Privacy</text><text x="700" y="529" text-anchor="middle" dominant-baseline="middle">notice</text>
+<polyline class="ln" points="700,435 700,466" marker-end="url(#ar)"/>
+<text x="708" y="449" font-size="12">Y</text>
+<rect x="600" y="582" width="200" height="36"/>
+<text x="700" y="600" text-anchor="middle" dominant-baseline="middle">Create the student account</text>
+<polyline class="ln" points="700,544 700,582" marker-end="url(#ar)"/>
+<path d="M645,672 a55,8 0 0 1 110,0 v36 a55,8 0 0 1 -110,0 z M645,672 a55,8 0 0 0 110,0"/>
+<text x="700" y="694" text-anchor="middle" dominant-baseline="middle">Database</text>
+<polyline class="ln" points="700,618 700,664" marker-end="url(#ar)"/>
+<polyline class="ln" points="600,600 570,600 570,195 555,195" marker-end="url(#ar)"/>
+<text x="576" y="400" font-size="12">Log in</text>
+<rect x="975" y="177" width="170" height="36"/>
+<text x="1060" y="195" text-anchor="middle" dominant-baseline="middle">Input BISU email</text>
+<polyline class="ln" points="1060,110 1060,177" marker-end="url(#ar)"/>
+<text x="1068" y="124" font-size="12">Y</text>
+<rect x="960" y="247" width="200" height="62"/>
+<text x="1060" y="262" text-anchor="middle" dominant-baseline="middle">Send a reset code by email</text><text x="1060" y="278" text-anchor="middle" dominant-baseline="middle">(also shown to the</text><text x="1060" y="294" text-anchor="middle" dominant-baseline="middle">instructor or admin)</text>
+<polyline class="ln" points="1060,213 1060,247" marker-end="url(#ar)"/>
+<rect x="970" y="372" width="180" height="46"/>
+<text x="1060" y="387" text-anchor="middle" dominant-baseline="middle">Input the code and a new</text><text x="1060" y="403" text-anchor="middle" dominant-baseline="middle">password</text>
+<polyline class="ln" points="1060,309 1060,372" marker-end="url(#ar)"/>
+<rect x="970" y="467" width="180" height="36"/>
+<text x="1060" y="485" text-anchor="middle" dominant-baseline="middle">Save the new password</text>
+<polyline class="ln" points="1060,418 1060,467" marker-end="url(#ar)"/>
+<polyline class="ln" points="1060,503 1060,760 570,760 570,612" marker-end="url(#ar)"/>
+</svg>

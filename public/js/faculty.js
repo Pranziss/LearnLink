@@ -453,7 +453,7 @@ function chartCard(sr, sc, title) {
   });
   return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b style="font-size:16px">' +
     title + '</b><div class="sm">' + T.toLocaleString() + " questions · " + Math.round(T / sr.length) + "/day average · " +
-    Math.round(M / T * 100) + "% answered from your modules</div></div>" + rngSeg() + "</div>" + qchart(sr,
+    (T ? Math.round(M / T * 100) + "% answered from your modules" : "no questions yet") + "</div></div>" + rngSeg() + "</div>" + qchart(sr,
     sc) + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px"><div style="display:flex;gap:14px;flex-wrap:wrap"><span class="lg"><i style="background:var(--ac)"></i>Answered from modules</span><span class="lg"><i style="background:var(--sh)"></i>Not in your modules</span></div><span class="sm">Click a bar for that day’s details</span></div></div>';
 }
 
@@ -587,7 +587,8 @@ function home() {
     return x.t;
   }), '<div class="' + (dq < 0 ? "dl neg" : "dl") + '">' + (dq >= 0 ? "+" : "") + dq + "% vs yesterday</div>", "chat") +
     "</div>" + '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px"><h3 class="sech">My courses</h3>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="hq" aria-label="Search courses" placeholder="Search courses" value="' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (window.LL_DEMO ? "" : '<button class="p" onclick="newCourse()" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">' + ic("plus", 16) + 'New course</button>') +
+    '<input id="hq" aria-label="Search courses" placeholder="Search courses" value="' +
     EA(S.hq) + '" oninput="S.hq=this.value;refH()" style="min-width:160px">' + '<select aria-label="Sort courses" onchange="S.hs=this.value;refH()">' +
     [["name", "Sort: Name"], ["stu", "Sort: Most students"]].concat(window.LL_DEMO ? [["req", "Sort: Most requests"]] : []).map(function (o) {
     return '<option value="' + o[0] + '"' + (S.hs === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -789,7 +790,8 @@ function course() {
   var c = C();
   return '<div class="sc"><div class="cpage" style="--cc:' + hue(S.ci) + '">' + '<header class="cbanner">' + ic(courseIconFor(c.n), 180, "cbanner-bg") +
     '<div class="cb-top"><button class="g back" aria-label="Back" onclick="S.v=\'home\';render()">' + ic("left", 20) + '</button>' +
-    '<span class="cbanner-i">' + ic(courseIconFor(c.n), 24) + '</span><span><h2>' + E(c.n) + '</h2><span class="cb-s">' + E(c.s) + '</span></span></div>' +
+    '<span class="cbanner-i">' + ic(courseIconFor(c.n), 24) + '</span><span><h2>' + E(c.n) + '</h2><span class="cb-s">' + E(c.s) + (c.raw ? " · " + E(cfTerm(c.raw)) : "") + '</span></span>' +
+    (c.raw ? '<button class="g cb-edit" onclick="editCourse()" aria-label="Course details">' + ic("edit", 17) + '<span>Course details</span></button>' : "") + '</div>' +
     '<div id="cs">' + csum() + '</div></header>' + '<div class="seg" id="tb">' + tabs() + '</div>' +
     (S.tab === "mat" ? mat() : S.tab === "gc" ? gcTab() : S.tab === "enr" ? enr() : S.tab === "ins" ? ins() : tst()) + '</div></div>';
 }
@@ -875,6 +877,9 @@ function mlist() {
     h += "</div>";
   });
 
+  if (!c.mods.length) {        // a new course: say what to do first
+    return '<div class="card" style="text-align:center;padding:24px"><b>No modules yet</b><p class="sm">Add the first module, like “Module 1: Introduction”, then upload its files above.</p><button class="p" onclick="addMod()">+ Add module</button></div>';
+  }
   if (!shown) {
     return '<div class="card" style="text-align:center;padding:24px"><b>Nothing matches</b><p class="sm">Try a different search or filter.</p><button onclick="S.mq=\'\';S.mf=\'all\';render()">Clear filters</button></div>';
   }
@@ -1411,6 +1416,7 @@ document.addEventListener("input", function (e) {
 function render() {
   tipOff();
   var r = $("root");
+  if (!r) return;                     // "No courses yet" replaced the page (noCourses)
   var k = [S.v, S.ci, S.tab, S.sb, S.currentUser.email].join("|");
   r.className = k !== window.K ? "enter" : "";
   window.K = k;
@@ -1479,8 +1485,9 @@ var NOMATCH = /^\b$/;
 function toCS(c) {
   return {
     id: c.id,
+    raw: c,                     // the course as the API sends it (code, program, year level, semester, ...)
     n: c.name,
-    s: c.college,
+    s: (c.code ? c.code + " · " : "") + c.college,
     st: c.students || 0,
     code: "",
     open: true,
@@ -1698,18 +1705,77 @@ fileOpen = function (mi, fi) {
 if (window.LL_DEMO) render();
 else api("auth?action=me").then(function (j) {
   if (!j.user || j.user.role === "student") return LL_toLogin();
-  S.currentUser = { name: j.user.name, email: j.user.email };
-  return refresh(function () { CS.length ? render() : noCourses(j.user); LL_ready(); });
+  S.currentUser = { name: j.user.name, email: j.user.email, college: j.user.college };
+  return refresh(function () {
+    // just made their first course (firstCourse reloads the page): open it
+    var nid = null; try { nid = sessionStorage.getItem("ll_new_course"); sessionStorage.removeItem("ll_new_course"); } catch (e) {}
+    var i = CS.findIndex(function (c) { return c.id === nid; });
+    if (i > -1) { S.v = "course"; S.ci = i; S.tab = "mat"; }
+    CS.length ? render() : noCourses(j.user);
+    LL_ready();
+  });
 }).catch (function (e) {
   LL_authError(e) ? LL_toLogin() : LL_fail();
 });
 
-// A teacher with no course assigned yet: say so instead of showing sample data.
+// A teacher with no course yet: create the first one right here (or wait for the admin to assign one).
 function noCourses(u) {
   document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--tx);font-family:inherit">' +
-    '<div class="card" style="max-width:440px;text-align:center"><h2 style="margin:0 0 8px">No courses yet</h2>' +
-    '<p style="margin:0 0 14px;line-height:1.6">Hi ' + E(u.name) + '! You are not the instructor of any course yet. Ask the admin to assign you in <b>Courses</b> → <b>Instructor</b>, then reload this page.</p>' +
-    '<div style="display:flex;gap:8px;justify-content:center"><button onclick="location.reload()">Reload</button><button class="p" onclick="parent.postMessage(\'logout\',\'*\')">Log out</button></div></div></div>';
+    '<div class="card" style="max-width:480px;width:100%"><h2 style="margin:0 0 6px">Create your first course</h2>' +
+    '<p style="margin:0 0 4px;line-height:1.6">Hi ' + E(u.name) + '! Make a course for a subject you teach, like a Google Classroom class. Then add its modules and a section with a join code for your students.</p>' +
+    cfForm(null, { college: cfColCode(u.college) }, api) +
+    '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px"><button onclick="parent.postMessage(\'logout\',\'*\')">Log out</button>' +
+    '<button class="p" id="cf_go" onclick="firstCourse()">Create course</button></div></div></div>';
+}
+function firstCourse() {
+  var v = cfValues();
+  if (!v) return;
+  $("cf_go").disabled = true;
+  api("courses?action=create_course", v).then(function (j) { try { sessionStorage.setItem("ll_new_course", j.id); } catch (e) {} location.reload(); }, function (e) { $("cf_go").disabled = false; cfError(e); });
+}
+
+/* ---- Creating and editing my courses (course-form.js has the form) ---- */
+function newCourse() {
+  openM(mhead("New course", '<div class="sm">For a subject you teach. You become its instructor.</div>') +
+    cfForm(null, { college: cfColCode(S.currentUser.college) }, api) +
+    mfoot("", '<button class="p" id="cf_go" onclick="saveCourse()">Create course</button>'));
+}
+function editCourse() {
+  openM(mhead("Course details", '<div class="sm">' + E(C().n) + '</div>') + cfForm(C().raw, null, api) +
+    mfoot('<button class="dng" onclick="delCourse()">Delete course</button>', '<button class="p" id="cf_go" onclick="saveCourse(1)">Save changes</button>'));
+}
+function saveCourse(edit) {
+  var v = cfValues();
+  if (!v) return;
+  if (edit) v.course_id = C().id;
+  $("cf_go").disabled = true;
+  api("courses?action=" + (edit ? "update_course" : "create_course"), v).then(function (j) {
+    CF_CODES = null;
+    return refresh(function () {
+      closeM();
+      if (edit) { render(); toast("Course details saved"); return; }
+      var i = CS.findIndex(function (c) { return c.id === j.id; });
+      openC(i > -1 ? i : 0, "mat");
+      toast("Course created. Add its modules, then a section for your students.");
+    });
+  }, function (e) { $("cf_go").disabled = false; cfError(e); });
+}
+function delCourse() {
+  var c = C();
+  openM(mhead("Delete this course?") + '<p style="margin:12px 0 4px;line-height:1.6">Delete <b>' + E(c.n) + '</b> with its modules and uploaded files? It can’t be undone.</p>' +
+    '<p class="sm" style="margin:0">Only a course no student has joined yet can be deleted here.</p><p class="er" id="cf_err"></p>' +
+    mfoot("", '<button class="dng solid" onclick="confDelCourse()">Delete course</button>'));
+}
+function confDelCourse() {
+  api("courses?action=delete_course", { course_id: C().id }).then(function () {
+    CF_CODES = null;
+    return refresh(function () {
+      closeM();
+      toast("Course deleted");
+      if (!CS.length) return noCourses(S.currentUser);
+      S.v = "home"; S.ci = 0; render();
+    });
+  }, cfError);
 }
 
 

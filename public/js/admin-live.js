@@ -3,7 +3,8 @@
        When the server answers, users, courses, statistics and the audit log come from MySQL through
        the PHP API, and every change is saved there. The sample data in admin.js is only shown in demo mode (?demo).
        AI settings are saved through api/settings.php and used by the server for every student's answer.
-       Not in the database yet (hidden on the live page): course terms and archiving. Sections are made by teachers
+       Courses have a subject code, program, year level (a label only), semester and school year.
+       Not in the database yet (hidden on the live page): archiving. Sections are made by teachers
        (faculty-sections.js); here only their number is shown.
        ========================================================================== */
 S.live = false;
@@ -24,7 +25,7 @@ function aapi(path, body) {
 var AERR = {
   email_taken: "That email already has an account", username_taken: "That username is taken", bad_email: "Only @bisu.edu.ph emails are accepted",
   cannot_delete_self: "You can’t delete your own account", cannot_disable_self: "You can’t deactivate your own account",
-  course_exists: "A course with that name already exists", bad_course: "Check the course name", missing_fields: "Fill in the name and email"
+  missing_fields: "Fill in the name and email"
 };
 function aFail(e) {
   toast(AERR[e && e.error] || (e && e.error ? "Server said: " + e.error : "Could not reach the server"));
@@ -41,12 +42,6 @@ function colCode(s) {
 }
 function colFull(k) {
   return COLG[k] ? COLG[k][0] + " (" + k + ")" : k;
-}
-function initials(n) {
-  return (n.match(/\b[A-Za-z]|\d+/g) || [n]).join("").toUpperCase().slice(0, 8);
-}
-function slug(n) {
-  return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 }
 function whenTxt(s) {
   var d = new Date(String(s).replace(" ", "T"));
@@ -78,7 +73,7 @@ function loadAll() {
       FC[k] = cnt("Faculty", function (u) { return u.col === k; });
     });
     CRS = courses.map(function (c, i) {
-      return { id: i + 1, dbid: c.id, n: c.name, c: initials(c.name), col: c.college, term: "Current term", st: "active", mod: c.modules.length, nsec: c.sections || 0,
+      return { id: i + 1, dbid: c.id, raw: c, n: c.name, c: c.code || "No code", col: c.college, term: cfTerm(c), st: "active", mod: c.modules.length, nsec: c.sections || 0,
         s: [{ sec: "Instructor", fac: c.instructor || "", stu: c.students || 0 }] };
     });
     var rates = function (per) {
@@ -220,30 +215,25 @@ cstats = function () {
       '<div class="sm">Students</div><div class="big">' + ADM.stu.toLocaleString() + '</div><div class="sm">see only the courses they joined</div>')
     .replace("Every section has an instructor", "Every course has an instructor").replace("No instructor assigned. Click to filter", "No instructor yet. Click to filter");
 };
+// Course form: the shared one (course-form.js), also used by teachers for their own courses.
 var _cform = cform;
 cform = function (c) {
-  var h = _cform(c);
-  if (!S.live) return h;
-  return h.replace(/<label class="fl2" for="c_c">[\s\S]*?<\/label><input id="c_c"[^>]*>/, "")
-    .replace(/<label class="fl2" for="c_t">[\s\S]*?<\/select>/, "")
-    .replace(/<label class="fl2" for="c_st">[\s\S]*?<\/select>/, "");
+  if (!S.live) return _cform(c);
+  return cfForm(c ? c.raw : null, null, aapi);
 };
 var _addC = addC;
 addC = function () {
   _addC();
-  if (S.live) { var x = $("mdh").querySelector(".sm"); if (x) x.textContent = "Choose its instructor right after."; }
+  if (S.live) { var x = $("mdh").querySelector(".sm"); if (x) x.textContent = "Teachers can also create their own. Choose its instructor right after."; }
 };
 var _saveC = saveC;
 saveC = function (id) {
   if (!S.live) return _saveC(id);
-  var n = $("c_n").value.trim(), col = $("c_col").value, er = "";
-  if (n.length < 3) er = "Enter the course name (at least 3 letters)";
-  else if (!col) er = "Select a college";
-  else if (slug(n).length < 2) er = "Use letters or numbers in the name";
-  if (er) { $("me").textContent = er; return; }
-  var done = function (msg) { closeM(); toast(msg); return loadAll(); }, bad = function (e) { $("me").textContent = AERR[e && e.error] || "Could not save: " + (e && e.error || "server unreachable"); };
-  if (id) aapi("courses?action=update_course", { course_id: gc(id).dbid, name: n, college: col }).then(function () { return done("Changes saved"); }, bad);
-  else aapi("courses?action=create_course", { id: slug(n), name: n, college: col }).then(function () { return done("Course created. Choose its instructor next."); }, bad);
+  var v = cfValues();
+  if (!v) return;
+  var done = function (msg) { CF_CODES = null; closeM(); toast(msg); return loadAll(); };
+  if (id) { v.course_id = gc(id).dbid; aapi("courses?action=update_course", v).then(function () { return done("Changes saved"); }, cfError); }
+  else aapi("courses?action=create_course", v).then(function () { return done("Course created. Choose its instructor next."); }, cfError);
 };
 var _confC = confC;
 confC = function (id) {

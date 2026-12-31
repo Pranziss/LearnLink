@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="740" viewBox="0 0 1110 740" font-family="Arial, Helvetica, sans-serif" font-size="13">
+<title>Admin Flowchart</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+<style>ellipse,rect,polygon,path,circle{fill:#fff;stroke:#000;stroke-width:1.6}.ln{fill:none;stroke:#000;stroke-width:1.3}text{fill:#000}</style></defs>
+<rect width="100%" height="100%" style="fill:#fff;stroke:none"/>
+<polygon points="32,50 72,50 88,70 72,90 32,90"/>
+<text x="56" y="70" text-anchor="middle" dominant-baseline="middle">C</text>
+<polygon points="203,11 395,11 377,129 185,129"/>
+<text x="211" y="27.5" dominant-baseline="middle">Choice</text><text x="225" y="44.5" dominant-baseline="middle">1. Users</text><text x="225" y="61.5" dominant-baseline="middle">2. Courses</text><text x="225" y="78.5" dominant-baseline="middle">3. AI settings</text><text x="225" y="95.5" dominant-baseline="middle">4. Privacy</text><text x="225" y="112.5" dominant-baseline="middle">5. Analytics</text>
+<polyline class="ln" points="88,70 194,70" marker-end="url(#ar)"/>
+<polygon points="120,207 175,245 120,283 65,245"/>
+<text x="120" y="237" text-anchor="middle" dominant-baseline="middle">If</text><text x="120" y="253" text-anchor="middle" dominant-baseline="middle">choice==1</text>
+<polygon points="320,207 375,245 320,283 265,245"/>
+<text x="320" y="237" text-anchor="middle" dominant-baseline="middle">If</text><text x="320" y="253" text-anchor="middle" dominant-baseline="middle">choice==2</text>
+<polygon points="530,207 585,245 530,283 475,245"/>
+<text x="530" y="237" text-anchor="middle" dominant-baseline="middle">If</text><text x="530" y="253" text-anchor="middle" dominant-baseline="middle">choice==3</text>
+<polygon points="740,207 795,245 740,283 685,245"/>
+<text x="740" y="237" text-anchor="middle" dominant-baseline="middle">If</text><text x="740" y="253" text-anchor="middle" dominant-baseline="middle">choice==4</text>
+<polygon points="920,207 975,245 920,283 865,245"/>
+<text x="920" y="237" text-anchor="middle" dominant-baseline="middle">If</text><text x="920" y="253" text-anchor="middle" dominant-baseline="middle">choice==5</text>
+<polyline class="ln" points="290,129 290,170 120,170 120,207" marker-end="url(#ar)"/>
+<polyline class="ln" points="175,245 265,245" marker-end="url(#ar)"/>
+<text x="185" y="238" font-size="12">N</text>
+<polyline class="ln" points="375,245 475,245" marker-end="url(#ar)"/>
+<text x="385" y="238" font-size="12">N</text>
+<polyline class="ln" points="585,245 685,245" marker-end="url(#ar)"/>
+<text x="595" y="238" font-size="12">N</text>
+<polyline class="ln" points="795,245 865,245" marker-end="url(#ar)"/>
+<text x="805" y="238" font-size="12">N</text>
+<ellipse cx="1055" cy="245" rx="40" ry="20"/>
+<text x="1055" y="245" text-anchor="middle" dominant-baseline="middle">End</text>
+<polyline class="ln" points="975,245 1015,245" marker-end="url(#ar)"/>
+<text x="985" y="238" font-size="12">N</text>
+<rect x="35" y="316" width="170" height="78"/>
+<text x="120" y="331" text-anchor="middle" dominant-baseline="middle">Add, edit, deactivate</text><text x="120" y="347" text-anchor="middle" dominant-baseline="middle">or delete accounts;</text><text x="120" y="363" text-anchor="middle" dominant-baseline="middle">reset passwords; see</text><text x="120" y="379" text-anchor="middle" dominant-baseline="middle">sign-up codes</text>
+<polyline class="ln" points="120,283 120,316" marker-end="url(#ar)"/>
+<text x="128" y="297" font-size="12">Y</text>
+<rect x="235" y="332" width="170" height="46"/>
+<text x="320" y="347" text-anchor="middle" dominant-baseline="middle">Create, edit, reassign</text><text x="320" y="363" text-anchor="middle" dominant-baseline="middle">or delete any course</text>
+<polyline class="ln" points="320,283 320,332" marker-end="url(#ar)"/>
+<text x="328" y="297" font-size="12">Y</text>
+<rect x="445" y="332" width="170" height="46"/>
+<text x="530" y="347" text-anchor="middle" dominant-baseline="middle">Set the match level</text><text x="530" y="363" text-anchor="middle" dominant-baseline="middle">and general answers</text>
+<polyline class="ln" points="530,283 530,332" marker-end="url(#ar)"/>
+<text x="538" y="297" font-size="12">Y</text>
+<rect x="445" y="422" width="170" height="46"/>
+<text x="530" y="437" text-anchor="middle" dominant-baseline="middle">Preview with a test</text><text x="530" y="453" text-anchor="middle" dominant-baseline="middle">question (real search)</text>
+<polyline class="ln" points="530,378 530,422" marker-end="url(#ar)"/>
+<polygon points="530,513 595,555 530,597 465,555"/>
+<text x="530" y="539" text-anchor="middle" dominant-baseline="middle">If</text><text x="530" y="555" text-anchor="middle" dominant-baseline="middle">Save the</text><text x="530" y="571" text-anchor="middle" dominant-baseline="middle">settings?</text>
+<polyline class="ln" points="530,468 530,513" marker-end="url(#ar)"/>
+<rect x="640" y="532" width="120" height="46"/>
+<text x="700" y="547" text-anchor="middle" dominant-baseline="middle">Keep the old</text><text x="700" y="563" text-anchor="middle" dominant-baseline="middle">settings</text>
+<polyline class="ln" points="595,555 640,555" marker-end="url(#ar)"/>
+<text x="605" y="548" font-size="12">N</text>
+<rect x="445" y="642" width="170" height="46"/>
+<text x="530" y="657" text-anchor="middle" dominant-baseline="middle">Used for every</text><text x="530" y="673" text-anchor="middle" dominant-baseline="middle">student's answer</text>
+<polyline class="ln" points="530,597 530,642" marker-end="url(#ar)"/>
+<text x="538" y="611" font-size="12">Y</text>
+<rect x="655" y="324" width="170" height="62"/>
+<text x="740" y="339" text-anchor="middle" dominant-baseline="middle">View the audit log</text><text x="740" y="355" text-anchor="middle" dominant-baseline="middle">(students download or</text><text x="740" y="371" text-anchor="middle" dominant-baseline="middle">delete their own data)</text>
+<polyline class="ln" points="740,283 740,324" marker-end="url(#ar)"/>
+<text x="748" y="297" font-size="12">Y</text>
+<path d="M830,355 L846,324 H994 Q1018,355 994,386 H846 Z"/>
+<text x="922" y="339" text-anchor="middle" dominant-baseline="middle">Campus-wide totals;</text><text x="922" y="355" text-anchor="middle" dominant-baseline="middle">no tracking of</text><text x="922" y="371" text-anchor="middle" dominant-baseline="middle">individual students</text>
+<polyline class="ln" points="920,283 920,324" marker-end="url(#ar)"/>
+<text x="928" y="297" font-size="12">Y</text>
+<path d="M265,537 a55,8 0 0 1 110,0 v36 a55,8 0 0 1 -110,0 z M265,537 a55,8 0 0 0 110,0"/>
+<text x="320" y="559" text-anchor="middle" dominant-baseline="middle">Database</text>
+<polyline class="ln" points="320,378 320,529" marker-end="url(#ar)"/>
+<polyline class="ln" points="120,394 120,555 265,555" marker-end="url(#ar)"/>
+<polyline class="ln" points="445,665 320,665 320,581" marker-end="url(#ar)"/>
+<text x="210" y="700" font-size="12">(every change is written to the audit log)</text>
+</svg>
